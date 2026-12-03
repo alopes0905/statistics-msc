@@ -132,6 +132,20 @@ URLs after publication:
 - Exercise 1: `https://alopes0905.github.io/statistics-msc/homework-7/exercise-1/`
 - Exercise 2: `https://alopes0905.github.io/statistics-msc/homework-7/exercise-2/`
 
+## Homework 8 — Correlation and linear regression
+
+The report derives population covariance and sample Pearson r, then solves both ordinary least-squares problems using derivatives, the normal equations and a completed square. The same scatterplot displays both fits and the common centroid. Its residual selector shows vertical errors for Y on X or horizontal errors for X on Y.
+
+The synthetic workload and alert pairs are (1,8), (2,6), (3,12), (4,10) and (5,14). The means are (3,10), the centered sums are Sxx = 10, Syy = 40 and Sxy = 16, and the sample covariance is 4. The coefficients give ŷ = 5.2 + 1.6x and x̂ = −1 + 0.4y. Their SSE values are 14.4 and 3.6. Both R² values and the slope product equal r² = 0.64. The square root of the product is |r|. The common slope sign recovers r = 0.8 for the default and r = −0.8 for the reflected preset.
+
+The independence proof factors the joint law under finite second moments, yielding Cov(X,Y) = 0 and zero population correlation when both variances are positive. Equal masses on X = −2, −1, 0, 1, 2 with Y = X² give zero covariance despite dependence. The corresponding preset shows a quadratic pattern and horizontal and vertical fits.
+
+The original JavaScript uses an anchored, compensated two-pass calculation and centered predictions. It compares the signed reconstruction with the directly computed coefficient and displays the actual difference. CSV accepts 2–1,000 pairs, up to 80,000 characters, with optional X,Y header. Nonzero magnitudes must fall between 10⁻¹² and 10¹⁵. Constant predictors leave coefficients non-identifiable, although the fitted response mean and SSE at the observed predictor value are available. Correlation is undefined if either variable is constant, and R² is undefined if the response is constant.
+
+`npm run check` and all 289 tests pass. Checks include exact numerical fixtures, large coordinate offsets, degenerate datasets, signed correlation and plot geometry. Chrome verified the homepage and report at 320/390/768/1440 px, native 200% zoom and both themes, including keyboard navigation, all presets, custom and invalid input, both residual directions and source excerpts.
+
+Intended submission URL after publication: `https://alopes0905.github.io/statistics-msc/homework-8/`.
+
 ## Academic constraints
 
 - Use modern standard JavaScript with ES modules; modules are strict by specification. Prefer `const`, use `let` when needed, and never use `var`.
@@ -220,12 +234,16 @@ docs/                         GitHub Pages publishing directory
     shared/                   Native SVG charts and presentation helpers
     exercise-1/               Convergence, seeded prefix simulation and worker
     exercise-2/               Bayesian report, alert and Beta update modules
+  homework-8/                 Correlation, directional OLS and independence
+    index.html                Report and paired CSV analysis
+    style.css                 Scoped report layout and scatterplot styles
+    js/                       CSV validation, centered regression, SVG and controls
 templates/homework/           Unpublished reusable assignment template
   index.html                  Academic structure and example form
   style.css                   Assignment presentation
   js/statistics.js            Empty module for future pure algorithms
   js/app.js                   Template input validation and UI
-tests/                        Native tests, including homeworks 1.1, 1.2 and 2–7
+tests/                        Native tests, including homeworks 1.1, 1.2 and 2–8
 tools/
   dev-server.js               Loopback static server and template preview
   check.js                    Syntax, links, assets, and structural checks

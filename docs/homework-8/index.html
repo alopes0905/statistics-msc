@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Homework 8 derives and compares both ordinary least-squares lines, verifies their relationship with Pearson correlation and proves that independence implies zero covariance.">
+    <meta name="color-scheme" content="light dark">
+    <title>Homework 8 · Correlation and Linear Regression · Statistics Lab</title>
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="../assets/js/site.js"></script>
+    <script type="module" src="./js/app.js"></script>
+  </head>
+  <body id="top" class="hw8-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header"><div class="container header-inner"><a class="brand" href="../" aria-label="Statistics Lab home"><span class="brand-mark" aria-hidden="true">Σ</span><span>Statistics Lab<span class="brand-context">MSc in Cybersecurity</span></span></a></div></header>
+    <main id="main" class="container hw8-report" tabindex="-1">
+      <header class="homework-header">
+        <a class="back-link" href="../#homework"><span aria-hidden="true">←</span> All homeworks</a>
+        <p class="eyebrow">Homework 8</p>
+        <h1>Correlation and Linear Regression</h1>
+        <p>I derive both least-squares lines and use the same paired observations to show how their slopes recover Pearson’s correlation.</p>
+      </header>
+      <div class="homework-layout">
+        <nav class="contents-nav" aria-label="Page contents">
+          <p class="eyebrow">On this page</p>
+          <ol>
+            <li><a href="#correlation">01 · Correlation</a></li>
+            <li><a href="#regression">02 · Least squares</a></li>
+            <li><a href="#analysis">03 · Numerical analysis</a></li>
+            <li><a href="#independence">04 · Independence</a></li>
+            <li><a class="references-link" href="#references">References</a></li>
+          </ol>
+        </nav>
+        <article class="homework-article" aria-label="Homework 8 report">
+          <section id="correlation" aria-labelledby="correlation-title">
+            <h2 id="correlation-title"><span class="section-number" aria-hidden="true">01</span> Correlation and covariance</h2>
+            <p>For variables with finite second moments, covariance averages the product of their deviations from their means. Expanding the product and taking expectations gives</p>
+            <p class="equation"><code>Cov(X,Y) = E[(X−μ<sub>X</sub>)(Y−μ<sub>Y</sub>)] = E[XY]−E[X]E[Y].</code></p>
+            <p>Same-sign deviations contribute positively and opposite-sign deviations contribute negatively. Covariance has the product of the original units. Dividing by the two positive standard deviations gives the dimensionless population correlation <code>ρ<sub>XY</sub> = Cov(X,Y)/(σ<sub>X</sub>σ<sub>Y</sub>)</code>.</p>
+            <p>For a sample of n pairs, let x̄ = (Σxᵢ)/n, ȳ = (Σyᵢ)/n and define the centered sums.</p>
+            <p class="equation"><code>S<sub>xx</sub> = Σ(xᵢ−x̄)², S<sub>yy</sub> = Σ(yᵢ−ȳ)²,<br>S<sub>xy</sub> = Σ(xᵢ−x̄)(yᵢ−ȳ).</code></p>
+            <p>Sample variances s<sub>x</sub>² and s<sub>y</sub>² divide S<sub>xx</sub> and S<sub>yy</sub> by n−1. The sample covariance s<sub>xy</sub> divides S<sub>xy</sub> by the same denominator. It cancels in <code>r = s<sub>xy</sub>/(s<sub>x</sub>s<sub>y</sub>) = S<sub>xy</sub>/√(S<sub>xx</sub>S<sub>yy</sub>)</code>.</p>
+            <p>By Cauchy–Schwarz on the two centered data vectors, S<sub>xy</sub>² ≤ S<sub>xx</sub>S<sub>yy</sub>. Thus −1 ≤ r ≤ 1 whenever both variances are positive. At ±1 the centered vectors are proportional and the pairs lie on a straight line. The sign gives the direction of linear association, and zero means zero linear correlation. Pearson r is symmetric and unchanged by positive rescaling of either variable. Outliers and nonlinear patterns can make a single linear summary misleading.</p>
+          </section>
+
+          <section id="regression" aria-labelledby="regression-title">
+            <h2 id="regression-title"><span class="section-number" aria-hidden="true">02</span> Least-squares regression and correlation</h2>
+            <h3>Solving for the intercept and slope</h3>
+            <p>To predict Y from X, write ŷ = a+bx and eᵢ = yᵢ−a−bxᵢ. The objective Q(a,b) = Σeᵢ² measures vertical squared error. The two derivatives and the resulting normal equations are</p>
+            <p class="equation"><code>∂Q/∂a = −2Σeᵢ = 0 ⟹ na+bΣxᵢ = Σyᵢ.<br>∂Q/∂b = −2Σxᵢeᵢ = 0 ⟹ aΣxᵢ+bΣxᵢ² = Σxᵢyᵢ.</code></p>
+            <p>The first equation gives a = ȳ−bx̄. Substituting it into the second gives b(Σxᵢ²−nx̄²) = Σxᵢyᵢ−nx̄ȳ, or <code>bS<sub>xx</sub> = S<sub>xy</sub></code>. Thus b<sub>Y|X</sub> = S<sub>xy</sub>/S<sub>xx</sub> and a<sub>Y|X</sub> = ȳ−b<sub>Y|X</sub>x̄.</p>
+            <p>For each b, the intercept that minimizes Q is unique because the coefficient of a² is n. With that intercept, completing the square gives</p>
+            <p class="equation"><code>Q(ȳ−bx̄,b) = S<sub>yy</sub>−2bS<sub>xy</sub>+b²S<sub>xx</sub><br>= S<sub>xx</sub>(b−S<sub>xy</sub>/S<sub>xx</sub>)²+S<sub>yy</sub>−S<sub>xy</sub>²/S<sub>xx</sub>.</code></p>
+            <p>When S<sub>xx</sub> &gt; 0 the square vanishes at exactly one b, giving the unique global minimum and SSE<sub>Y|X</sub> = S<sub>yy</sub>−S<sub>xy</sub>²/S<sub>xx</sub>.</p>
+            <h3>Reversing the response and predictor</h3>
+            <p>To predict X from Y, minimize Σ(xᵢ−c−dyᵢ)². With X and Y interchanged in the normal equations, <code>b<sub>X|Y</sub> = S<sub>xy</sub>/S<sub>yy</sub></code> and <code>a<sub>X|Y</sub> = x̄−b<sub>X|Y</sub>ȳ</code> when S<sub>yy</sub> &gt; 0. This separate fit minimizes horizontal squared error. Both fitted lines pass through (x̄,ȳ). Inverting the first fit generally gives a different line.</p>
+            <p>A constant predictor identifies only the fitted response mean at that predictor value. For example, with all xᵢ = x₀, any a,b satisfying a+bx₀ = ȳ minimize Q. With a varying predictor and constant response the slope is uniquely zero. Pearson r is undefined if either variable is constant.</p>
+            <h3>The geometric mean and its sign</h3>
+            <p>Dividing centered sums by n−1 gives b<sub>Y|X</sub> = s<sub>xy</sub>/s<sub>x</sub>² = r(s<sub>y</sub>/s<sub>x</sub>) and b<sub>X|Y</sub> = s<sub>xy</sub>/s<sub>y</sub>² = r(s<sub>x</sub>/s<sub>y</sub>). With both variances positive, the factors in standard deviation cancel.</p>
+            <p class="equation"><code>b<sub>Y|X</sub>b<sub>X|Y</sub> = S<sub>xy</sub>²/(S<sub>xx</sub>S<sub>yy</sub>) = r².<br>√(b<sub>Y|X</sub>b<sub>X|Y</sub>) = |r|.<br>r = sign(b<sub>Y|X</sub>)√(b<sub>Y|X</sub>b<sub>X|Y</sub>), with sign(0) = 0.</code></p>
+            <p>The principal square root gives r for positive correlation and −r for negative correlation. Both slopes have the sign of r. Each slope has units and can exceed one in magnitude, while their product stays in [0,1]. At |r| = 1 the two slopes are reciprocal and the lines coincide. At r = 0 the lines are horizontal (y = ȳ) and vertical (x = x̄).</p>
+            <p>For Y on X with positive response variation, R² = 1−SSE<sub>Y|X</sub>/S<sub>yy</sub>. Substituting the minimum gives R² = S<sub>xy</sub>²/(S<sub>xx</sub>S<sub>yy</sub>) = r². The same derivation for X on Y gives the same R² when both variables vary. The SSE values themselves have different response units squared. R² describes the share of observed response variation accounted for by the fitted line in this sample.</p>
+          </section>
+
+          <section id="analysis" aria-labelledby="analysis-title">
+            <h2 id="analysis-title"><span class="section-number" aria-hidden="true">03</span> Interactive numerical analysis</h2>
+            <p>The default data pair a workload index X with an alert count Y. These five pairs are synthetic teaching data. The negative preset reflects Y to 20−Y, the nonlinear preset uses Y = X², and the perfect preset uses Y = 1+2X.</p>
+            <form id="analysis-form" class="experiment">
+              <div class="control-grid"><div>
+                <label for="dataset-preset">Dataset</label>
+                <select id="dataset-preset">
+                  <option value="positive">Synthetic workload and alerts</option>
+                  <option value="negative">Negative correlation</option>
+                  <option value="nonlinear">Quadratic dependence</option>
+                  <option value="perfect">Perfect linear relationship</option>
+                  <option value="custom">Custom CSV</option>
+                </select>
+              </div></div>
+              <label for="csv-data">Paired numerical CSV</label>
+              <textarea id="csv-data" rows="7" spellcheck="false" aria-describedby="csv-help">X,Y
+1,8
+2,6
+3,12
+4,10
+5,14</textarea>
+              <p id="csv-help" class="field-help">Enter two comma-separated numbers per row. An X,Y header and blank lines are optional. Limits are 2–1,000 pairs and 80,000 characters, with each nonzero magnitude from 10⁻¹² through 10¹⁵. Decimals and scientific notation are supported.</p>
+              <div class="demo-actions"><button id="analyze" type="submit" class="button button-primary" disabled>Analyze pairs</button></div>
+              <p id="analysis-status" role="status" aria-live="polite">JavaScript enables the interactive analysis.</p>
+            </form>
+            <div id="results" hidden>
+              <h3>Both regression lines</h3>
+              <p class="equation"><code id="equation-y"></code><br><code id="equation-x"></code></p>
+              <p id="interpretation"></p>
+              <div class="control-grid">
+                <label for="residual-mode">Residual display</label>
+                <select id="residual-mode">
+                  <option value="none">No residuals</option>
+                  <option value="vertical">Y on X · vertical residuals</option>
+                  <option value="horizontal">X on Y · horizontal residuals</option>
+                </select>
+              </div>
+              <figure class="result-chart">
+                <figcaption>Observed pairs and least-squares fits on the same axes</figcaption>
+                <ul class="chart-legend">
+                  <li class="legend-data">Observation</li>
+                  <li class="legend-centroid">Centroid</li>
+                  <li id="legend-y">Y on X · solid</li>
+                  <li id="legend-x">X on Y · dashed</li>
+                </ul>
+                <div id="scatter"></div>
+              </figure>
+              <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="moments-caption">
+                <table class="numeric-table">
+                  <caption id="moments-caption">Sample moments and Pearson correlation</caption>
+                  <thead><tr><th scope="col">Quantity</th><th scope="col">Value</th></tr></thead>
+                  <tbody id="moments-rows"></tbody>
+                </table>
+              </div>
+              <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="fit-caption">
+                <table class="numeric-table">
+                  <caption id="fit-caption">Coefficients, fit quality and residual checks</caption>
+                  <thead><tr><th scope="col">Quantity</th><th scope="col">Y on X</th><th scope="col">X on Y</th></tr></thead>
+                  <tbody id="fit-rows"></tbody>
+                </table>
+              </div>
+              <p class="field-help">For a constant predictor, SSE uses the fitted response mean. R² is undefined for a constant response. Near zero, the residual checks use a tolerance scaled by the data spread. The centered predictor check avoids amplification by a large coordinate offset.</p>
+              <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="identity-caption">
+                <table class="numeric-table">
+                  <caption id="identity-caption">Geometric-mean verification</caption>
+                  <thead><tr><th scope="col">Quantity</th><th scope="col">Value</th></tr></thead>
+                  <tbody id="identity-rows"></tbody>
+                </table>
+              </div>
+              <p id="identity-status" class="field-help"></p>
+            </div>
+
+            <details>
+              <summary>Default dataset worked by hand</summary>
+              <p>The means are x̄ = 3 and ȳ = 10. The five rows below give (S<sub>xx</sub>, S<sub>yy</sub>, S<sub>xy</sub>) = (10, 40, 16).</p>
+              <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="worked-caption">
+                <table class="numeric-table">
+                  <caption id="worked-caption">Centered deviations and contributions to the sums</caption>
+                  <thead><tr><th scope="col">X</th><th scope="col">Y</th><th scope="col">ΔX</th><th scope="col">ΔY</th><th scope="col">ΔX²</th><th scope="col">ΔY²</th><th scope="col">ΔXΔY</th></tr></thead>
+                  <tbody>
+                    <tr><td>1</td><td>8</td><td>−2</td><td>−2</td><td>4</td><td>4</td><td>4</td></tr>
+                    <tr><td>2</td><td>6</td><td>−1</td><td>−4</td><td>1</td><td>16</td><td>4</td></tr>
+                    <tr><td>3</td><td>12</td><td>0</td><td>2</td><td>0</td><td>4</td><td>0</td></tr>
+                    <tr><td>4</td><td>10</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+                    <tr><td>5</td><td>14</td><td>2</td><td>4</td><td>4</td><td>16</td><td>8</td></tr>
+                  </tbody>
+                  <tfoot><tr><th scope="row" colspan="2">Sum</th><td>0</td><td>0</td><td>10</td><td>40</td><td>16</td></tr></tfoot>
+                </table>
+              </div>
+              <p>Dividing by 4 gives sample variances 2.5 and 10 and covariance 4. Pearson r = 16/√400 = 0.8. The slopes 16/10 = 1.6 and 16/40 = 0.4 give ŷ = 5.2+1.6x and x̂ = −1+0.4y. At the common centroid (3,10) the lines agree. The slope product is 0.64, its square root is 0.8 and both R² values are 0.64. The minimum SSE values are 40−256/10 = 14.4 and 10−256/40 = 3.6.</p>
+              <p>Under Y ↦ 20−Y, S<sub>xy</sub> changes to −16 while S<sub>xx</sub> and S<sub>yy</sub> stay the same. The slopes become −1.6 and −0.4. The square root remains 0.8, and restoring the common negative sign yields r = −0.8.</p>
+            </details>
+            <p>I compute the means relative to observed anchors, then sum products of centered offsets with compensated addition. Predictions and residuals use centered coordinates to avoid subtracting large rounded fitted values. The equations display rounded coefficients, while the checks use the calculated values. For tightly clustered data with a large offset, the chart labels that axis relative to its anchor.</p>
+            <details><summary>View Centered bivariate moments in JavaScript</summary>
+              <figure class="source-figure">
+                <figcaption id="bivariate-moments-caption">Centered bivariate moments · executed source</figcaption>
+                <div class="source-viewer" data-source="./js/regression.js" data-region="bivariate-moments">
+                  <div class="source-toolbar"><strong>Centered bivariate moments</strong><button class="copy-button" type="button" data-copy-source disabled aria-label="Copy Centered bivariate moments">Copy code</button></div>
+                  <pre tabindex="0" aria-labelledby="bivariate-moments-caption"><code data-source-code>Source preview requires JavaScript.</code></pre>
+                  <p class="source-status" role="status" data-source-status>The excerpt will load from its source file.</p>
+                </div>
+              </figure>
+              <a class="source-link" href="./js/regression.js">Complete source file</a>
+            </details>
+            <details><summary>View Pearson correlation and both directional fits in JavaScript</summary>
+              <figure class="source-figure">
+                <figcaption id="directional-fits-caption">Pearson correlation and both directional fits · executed source</figcaption>
+                <div class="source-viewer" data-source="./js/regression.js" data-region="directional-fits">
+                  <div class="source-toolbar"><strong>Pearson correlation and both directional fits</strong><button class="copy-button" type="button" data-copy-source disabled aria-label="Copy Pearson correlation and both directional fits">Copy code</button></div>
+                  <pre tabindex="0" aria-labelledby="directional-fits-caption"><code data-source-code>Source preview requires JavaScript.</code></pre>
+                  <p class="source-status" role="status" data-source-status>The excerpt will load from its source file.</p>
+                </div>
+              </figure>
+              <a class="source-link" href="./js/regression.js">Complete source file</a>
+            </details>
+            <details><summary>View Signed geometric-mean verification in JavaScript</summary>
+              <figure class="source-figure">
+                <figcaption id="identity-check-caption">Signed geometric-mean verification · executed source</figcaption>
+                <div class="source-viewer" data-source="./js/regression.js" data-region="identity-check">
+                  <div class="source-toolbar"><strong>Signed geometric-mean verification</strong><button class="copy-button" type="button" data-copy-source disabled aria-label="Copy Signed geometric-mean verification">Copy code</button></div>
+                  <pre tabindex="0" aria-labelledby="identity-check-caption"><code data-source-code>Source preview requires JavaScript.</code></pre>
+                  <p class="source-status" role="status" data-source-status>The excerpt will load from its source file.</p>
+                </div>
+              </figure>
+              <a class="source-link" href="./js/regression.js">Complete source file</a>
+            </details>
+          </section>
+
+          <section id="independence" aria-labelledby="independence-title">
+            <h2 id="independence-title"><span class="section-number" aria-hidden="true">04</span> Independence and uncorrelation</h2>
+            <p>Suppose X and Y are independent with finite second moments. Cauchy–Schwarz gives E|XY| ≤ √(E[X²]E[Y²]) &lt; ∞. In the discrete case, independence factors the joint mass p<sub>XY</sub>(x,y) into p<sub>X</sub>(x)p<sub>Y</sub>(y). Absolute integrability justifies the rearrangement.</p>
+            <p class="equation"><code>E[XY] = Σ<sub>x</sub>Σ<sub>y</sub> xy p<sub>X</sub>(x)p<sub>Y</sub>(y)<br>= (Σ<sub>x</sub> x p<sub>X</sub>(x))(Σ<sub>y</sub> y p<sub>Y</sub>(y)) = E[X]E[Y].</code></p>
+            <p>The same argument uses integrals for independent continuous variables with densities. In general the joint law is the product of the marginal laws, so Fubini gives the same factorization. Therefore Cov(X,Y) = 0. If both variances are positive, ρ<sub>XY</sub> is defined and equals zero. If either variance is zero, covariance is still zero and Pearson correlation is undefined. These statements concern the population. A finite sample from independent variables can have nonzero r because of sampling variability.</p>
+            <h3>Zero correlation can coexist with dependence</h3>
+            <p>Let X take −2, −1, 0, 1, 2 with probability 1/5 each and set Y = X². Then E[X] = 0 by symmetry, E[Y] = (4+1+0+1+4)/5 = 2 and E[XY] = E[X³] = 0 by symmetry. Thus Cov(X,Y) = 0. Both variables have positive finite variance and ρ<sub>XY</sub> = 0. Yet</p>
+            <p class="equation"><code>P(X=0,Y=0) = 1/5 ≠ 1/25 = P(X=0)P(Y=0).</code></p>
+            <p>The joint probability fails to factor, proving dependence. The nonlinear preset uses one observation at each support point. Its sample r is exactly zero and the scatterplot shows the quadratic pattern.</p>
+            <p>Correlation summarizes linear association symmetrically. Regression chooses a response and a predictor, while independence concerns the full joint distribution. In the synthetic workload example, attack intensity, monitoring configuration or traffic composition could influence both workload and alerts. Attributing changes in alerts to workload would require a suitable design and causal assumptions. Both summaries can be sensitive to outliers, and a fitted line may extrapolate poorly outside the observed range.</p>
+          </section>
+
+          <section id="references" aria-labelledby="references-title">
+            <h2 id="references-title">References</h2>
+            <ul class="references">
+              <li>NIST Dataplot, <a href="https://www.itl.nist.gov/div898/software/dataplot/refman2/auxillar/correlat.htm">Correlation</a>. Centered sums and Pearson’s coefficient.</li>
+              <li>NIST/SEMATECH Engineering Statistics Handbook, <a href="https://www.itl.nist.gov/div898/handbook/pmd/section4/pmd431.htm">Least Squares</a> and <a href="https://www.itl.nist.gov/div898/handbook/pmd/section1/pmd141.htm">Linear Least Squares Regression</a>. Straight-line fitting and its limitations.</li>
+              <li>MIT OpenCourseWare, <a href="https://ocw.mit.edu/courses/2-854-introduction-to-manufacturing-systems-fall-2016/pages/lecture-notes/notes-on-covariance/">Notes on Covariance</a>. Expectation factorization under independence.</li>
+            </ul>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="container footer-inner"><p>Statistics · MSc in Cybersecurity · Sapienza University of Rome</p><a href="#top">Back to top ↑</a></div></footer>
+  </body>
+</html>

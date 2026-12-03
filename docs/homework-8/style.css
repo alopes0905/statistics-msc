@@ -1,0 +1,97 @@
+/* Homework 8 uses the established report layout; all selectors are scoped. */
+.hw8-page { --text-small: 0.9375rem; }
+.hw8-page .header-inner { min-height: 5rem; padding-block: var(--space-4); flex-direction: row; align-items: center; }
+.hw8-page .hw8-report { font-size: 1.0625rem; line-height: 1.6; }
+.hw8-page :is(h1, h2) { font-family: var(--font-body); font-weight: 650; line-height: 1.25; letter-spacing: -0.02em; }
+.hw8-page h1 { font-size: clamp(1.875rem, 3vw, 2.25rem); margin-top: var(--space-2); }
+.hw8-page h2 { display: flex; align-items: baseline; gap: var(--space-3); font-size: 1.625rem; margin-bottom: var(--space-4); }
+.hw8-page h3 { margin-block: var(--space-5) var(--space-2); font-size: 1.125rem; }
+.hw8-page p + p { margin-top: var(--space-3); }
+.hw8-page .homework-header { max-width: 70rem; margin-inline: auto; padding-block: var(--space-5); border-bottom: var(--border); }
+.hw8-page .homework-header > p { margin-top: var(--space-3); max-width: var(--reading-width); }
+.hw8-page .back-link { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; padding: var(--space-2) var(--space-3); margin-bottom: var(--space-4); border: var(--border); border-radius: var(--radius-small); font-size: 0.9375rem; line-height: 1.4; text-decoration: none; }
+.hw8-page .back-link:hover { border-color: var(--color-accent); background: var(--color-accent-soft); }
+.hw8-page .homework-layout { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: var(--space-6); max-width: 70rem; margin-inline: auto; padding-block: var(--space-6); }
+.hw8-page .contents-nav { align-self: start; position: sticky; top: var(--space-6); max-height: calc(100svh - 4rem); overflow-y: auto; padding: var(--space-2); border-right: var(--border); }
+.hw8-page .eyebrow { font-size: 0.78125rem; letter-spacing: 0.08em; }
+.hw8-page .contents-nav ol { margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.hw8-page .contents-nav a { display: block; padding: var(--space-3) 0; font-size: var(--text-small); line-height: 1.5; text-decoration: none; border-bottom: var(--border); }
+.hw8-page .contents-nav a:hover { text-decoration: underline; }
+.hw8-page .contents-nav .references-link { font-size: 0.875rem; color: var(--color-muted); }
+.hw8-page .homework-article { min-width: 0; max-width: 56rem; }
+.hw8-page .homework-article :is(section, .experiment, details) > p { max-width: var(--reading-width); }
+.hw8-page .section-number { flex-shrink: 0; color: var(--color-accent); font-size: 0.90625rem; }
+.hw8-page .homework-article > section { margin-bottom: var(--space-6); padding-bottom: var(--space-6); border-bottom: var(--border); scroll-margin-top: var(--space-5); }
+.hw8-page code { overflow-wrap: anywhere; }
+.hw8-page .table-wrapper { max-width: 100%; overflow-x: auto; margin-top: var(--space-3); }
+.hw8-page table { width: 100%; border-collapse: collapse; font-size: 0.96875rem; line-height: 1.5; }
+.hw8-page caption { text-align: left; padding-bottom: var(--space-2); font-size: 0.90625rem; }
+.hw8-page :is(th, td) { padding: var(--space-3); border-bottom: var(--border); text-align: left; vertical-align: top; }
+.hw8-page th { font-weight: 600; }
+.hw8-page thead { background: var(--color-surface); }
+.hw8-page .table-wrapper + p { margin-top: var(--space-4); }
+.hw8-page .experiment { padding: var(--space-5); border: var(--border); border-radius: var(--radius-large); background: var(--color-raised); margin-block: var(--space-4); }
+.hw8-page .experiment h3 { margin-top: 0; }
+.hw8-page label { display: block; margin-block: var(--space-4) var(--space-2); font-size: var(--text-small); font-weight: 600; }
+.hw8-page .field-help { margin-top: var(--space-2); color: var(--color-muted); font-size: 0.875rem; }
+.hw8-page details { margin-top: var(--space-5); padding: var(--space-3) var(--space-4); border: var(--border); border-radius: var(--radius-small); }
+.hw8-page summary { cursor: pointer; color: var(--color-accent); font-size: var(--text-small); }
+.hw8-page details > p { margin-top: var(--space-3); }
+.hw8-page .source-figure { margin: var(--space-4) 0 0; }
+.hw8-page figcaption { margin-bottom: var(--space-2); font-size: 0.90625rem; }
+.hw8-page pre { font-size: 0.90625rem; padding: var(--space-4); line-height: 1.55; }
+.hw8-page pre code { font-size: inherit; overflow-wrap: normal; }
+.hw8-page .source-toolbar { padding: var(--space-3) var(--space-4); }
+.hw8-page :is(.source-status, .copy-button) { font-size: 0.875rem; }
+.hw8-page .source-link { font-size: var(--text-small); }
+.hw8-page .references { padding-left: var(--space-5); font-size: var(--text-small); }
+.hw8-page .references li + li { margin-top: var(--space-2); }
+.hw8-page .references a { overflow-wrap: anywhere; }
+.hw8-page .demo-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block: var(--space-4); }
+.hw8-page .demo-actions button { max-width: 100%; white-space: normal; }
+.hw8-page [role="status"] { margin-top: var(--space-3); font-size: var(--text-small); }
+.hw8-page [data-state="error"] { color: var(--color-error, #b33a32); }
+@media (max-width: 56rem) {
+  .hw8-page .homework-layout { grid-template-columns: 1fr; gap: var(--space-5); }
+  .hw8-page .contents-nav { position: static; max-height: none; overflow: visible; padding: 0; border-right: 0; }
+  .hw8-page .contents-nav ol { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+}
+@media (max-width: 40rem) {
+  .hw8-page h2 { font-size: 1.5rem; }
+  .hw8-page .experiment { padding: var(--space-4); }
+  .hw8-page :is(th, td) { padding: var(--space-2); }
+}
+@media print {
+  .hw8-page .hw8-report { width: 100%; }
+  .hw8-page .homework-layout { display: block; }
+  .hw8-page .contents-nav { display: none; }
+}
+
+
+.hw8-page .equation { margin-block: var(--space-3); padding: var(--space-3) var(--space-4); border-left: 2px solid var(--color-accent); background: var(--color-surface); }
+.hw8-page :is(input, select, textarea) { width: 100%; min-width: 0; min-height: 2.75rem; padding: var(--space-3); border: 1px solid var(--color-muted); border-radius: var(--radius-small); color: var(--color-text); background: var(--color-background); font: inherit; }
+.hw8-page textarea { display: block; resize: vertical; font-family: var(--font-code); font-size: 0.90625rem; line-height: 1.5; }
+.hw8-page .control-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.hw8-page .control-grid > div { min-width: 0; }
+.hw8-page .numeric-table { font-variant-numeric: tabular-nums; }
+.hw8-page :is(td, th) { overflow-wrap: anywhere; white-space: pre-wrap; min-width: 4rem; }
+
+.hw8-page .result-chart { margin: var(--space-4) 0; max-width: 39rem; }
+.hw8-page .result-chart svg { width: 100%; height: auto; display: block; }
+.hw8-page .result-chart text { fill: var(--color-muted); font: 14px var(--font-body); }
+.hw8-page .grid-line { stroke: var(--color-border); }
+.hw8-page .observation { fill: var(--color-accent); }
+.hw8-page .centroid { fill: var(--color-raised); stroke: var(--color-text); stroke-width: 1.8; }
+.hw8-page :is(.fit-y, .fit-x, .residual) { fill: none; vector-effect: non-scaling-stroke; }
+.hw8-page .fit-y { stroke: var(--color-accent); stroke-width: 2.5; }
+.hw8-page .fit-x { stroke: var(--color-text); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.hw8-page .residual { stroke: var(--color-focus); stroke-width: 1.4; opacity: 0.75; }
+.hw8-page .chart-legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); padding: 0; list-style: none; font-size: var(--text-small); }
+.hw8-page .chart-legend li::before { width: 1rem; margin-inline-end: var(--space-2); display: inline-block; vertical-align: middle; content: ""; }
+.hw8-page #legend-y::before { border-top: 2px solid var(--color-accent); }
+.hw8-page #legend-x::before { border-top: 2px dashed var(--color-text); }
+.hw8-page .chart-legend .legend-data::before { content: "●"; color: var(--color-accent); }
+.hw8-page .chart-legend .legend-centroid::before { content: "◇"; }
+.hw8-page #results .control-grid { max-width: 22rem; display: block; }
+.hw8-page [hidden] { display: none; }
+@media (max-width: 40rem) { .hw8-page .control-grid { grid-template-columns: 1fr; gap: 0; } }
