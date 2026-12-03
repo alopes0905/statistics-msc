@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { extractCodeRegion } from '../docs/assets/js/code-viewer.js';
 import { scanHTML, resolveLocalReference } from '../tools/check.js';
-import { LIMITS, PRESETS, parsePairedCSV } from '../docs/homework-8/js/dataset.js';
-import { analyzeRegression, computeBivariateMoments } from '../docs/homework-8/js/regression.js';
-import { scatterGeometry, scatterChart } from '../docs/homework-8/js/charts.js';
+import { ANSCOMBE_PRESETS, LIMITS, PRESETS, parsePairedCSV } from '../docs/homework-8/js/dataset.js';
+import { analyzeRegression, computeBivariateMoments, predictFit } from '../docs/homework-8/js/regression.js';
+import { quartetPanel, scatterGeometry, scatterChart } from '../docs/homework-8/js/charts.js';
+import { lineEquation } from '../docs/homework-8/js/equations.js';
 
 const load = name => parsePairedCSV(PRESETS[name]);
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -249,4 +250,228 @@ test('HW8 homepage card, report structure and executed excerpts preserve site co
     assert.equal(viewers[index].attributes.get('data-source'), './js/regression.js');
     assert.match(extractCodeRegion(source, viewers[index].attributes.get('data-region')), new RegExp(`export function ${func}`));
   }
+});
+
+test('HW8 separately accumulated anchors correct the reproduced intercept and preserve the fitted line', () => {
+  const offset = 2 ** 48;
+  const points = [[offset, 1], [offset + 0.0625, 2]];
+  const result = analyzeRegression(points);
+  close(result.r, 1);
+  assert.deepEqual(result.yOnX.coefficients, { slope: 16, intercept: -4503599627370495 });
+  assert.equal(result.xOnY.coefficients.intercept, offset - 0.0625);
+  for (const [direction, index] of [['yOnX', 0], ['xOnY', 1]]) {
+    const fit = result[direction];
+    assert.deepEqual(points.map(row => predictFit(fit, row[index])), points.map(row => row[1 - index]));
+    assert.deepEqual(fit.residuals, [0, 0]);
+    assert.equal(fit.sse, 0);
+    assert.equal(fit.rSquared, 1);
+    assert.equal(fit.satisfiesNormalEquations, true);
+    assert.ok(scatterGeometry(result).points.every((point, i) => point[1 - index] === fit.projected[i]));
+  }
+  assert.equal(result.identity.product, 1);
+  assert.equal(result.identity.difference, 1 - result.r);
+  close(result.identity.difference, 0);
+  assert.equal(predictFit(result.yOnX, offset), 1);
+  assert.deepEqual(lineEquation(result.yOnX, points.map(([x]) => x), 'ŷ', 'x'), {
+    text: 'ŷ = 1 + [0.5 + 16((x − 281474976710656) − 0.03125)]',
+    anchored: true, conventionalReliable: true
+  });
+  assert.deepEqual(lineEquation(result.xOnY, [1, 2], 'x̂', 'y'), {
+    text: 'x̂ = 281474976710656 + [0.03125 + 0.0625((y − 1) − 0.5)]',
+    anchored: true, conventionalReliable: true
+  });
+});
+
+test('HW8 swapping the reproduced pair gives the same protection in both directions', () => {
+  const a = 2 ** 48;
+  const points = [[1, a], [2, a + 0.0625]];
+  const result = analyzeRegression(points);
+  assert.deepEqual(result.xOnY.coefficients, { slope: 16, intercept: -4503599627370495 });
+  assert.equal(result.yOnX.coefficients.intercept, a - 0.0625);
+  assert.deepEqual(points.map(([, y]) => predictFit(result.xOnY, y)), [1, 2]);
+  assert.deepEqual(points.map(([x]) => predictFit(result.yOnX, x)), [a, a + 0.0625]);
+  assert.equal(result.xOnY.sse, 0);
+  assert.equal(result.xOnY.rSquared, 1);
+  assert.match(lineEquation(result.xOnY, points.map(([, y]) => y), 'x̂', 'y').text, /16\(\(y − 281474976710656\) − 0\.03125\)/);
+  assert.equal(lineEquation(result.yOnX, [1, 2], 'ŷ', 'x').anchored, true);
+});
+
+test('HW8 anchored equations preserve negative offsets, dual large offsets and tiny slopes', () => {
+  const a = 2 ** 48;
+  const b = 2 ** 49;
+  for (const [points, slope, intercept] of [
+    [[[-a - 0.0625, 1], [-a, 2]], 16, 16 * a + 2],
+    [[[a + 0.0625, b], [a + 0.125, b + 0.25]], 4, b - 4 * (a + 0.0625)]
+  ]) {
+    const fit = analyzeRegression(points).yOnX;
+    assert.deepEqual(fit.coefficients, { slope, intercept });
+    assert.deepEqual(points.map(([x]) => predictFit(fit, x)), points.map(([, y]) => y));
+    assert.equal(fit.sse, 0);
+    assert.equal(lineEquation(fit, points.map(([x]) => x), 'ŷ', 'x').anchored, true);
+  }
+  const tiny = analyzeRegression([[0, 1e-12], [1e15, 2e-12]]);
+  close(predictFit(tiny.yOnX, 5e14), 1.5e-12, 1e-26);
+  assert.equal(tiny.yOnX.coefficients.slope, 1e-27);
+  assert.equal(tiny.identity.agrees, true);
+});
+
+test('HW8 rounded conventional intercepts and cancellation are flagged on the response scale', () => {
+  const a = 2 ** 48 + 0.0625;
+  for (const [points, wrong, fixed] of [
+    [[[a, 0.25], [a + 0.0625, 1.25]], [0, 1], [0.25, 1.25]],
+    [[[1, 8], [1 + Number.EPSILON, 14]], [8, 16], [8, 14]]
+  ]) {
+    const fit = analyzeRegression(points).yOnX;
+    const { intercept, slope } = fit.coefficients;
+    assert.deepEqual(points.map(([x]) => intercept + slope * x), wrong);
+    assert.deepEqual(points.map(([x]) => predictFit(fit, x)), fixed);
+    assert.deepEqual(fit.residuals, [0, 0]);
+    const equation = lineEquation(fit, points.map(([x]) => x), 'ŷ', 'x');
+    assert.equal(equation.anchored, true);
+    assert.equal(equation.conventionalReliable, false);
+    assert.ok(equation.text.includes(String(points[0][0])));
+    assert.ok(equation.text.includes(String(slope)));
+    assert.doesNotMatch(equation.text, /NaN|Infinity/);
+  }
+});
+
+test('HW8 ordinary equations stay readable and constant-predictor predictions remain identifiable only at the data', () => {
+  const points = load('positive');
+  const result = analyzeRegression(points);
+  assert.equal(lineEquation(result.yOnX, points.map(([x]) => x), 'ŷ', 'x').text, 'ŷ = 5.2 + 1.6x');
+  assert.equal(lineEquation(result.xOnY, points.map(([, y]) => y), 'x̂', 'y').text, 'x̂ = -1 + 0.4y');
+  const constant = analyzeRegression([[2, 1], [2, 3], [2, 5]]).yOnX;
+  assert.equal(predictFit(constant, 2), 3);
+  assert.equal(predictFit(constant, 3), null);
+  assert.throws(() => predictFit(constant, Infinity), RangeError);
+  const equation = lineEquation(constant, [2, 2, 2], 'ŷ', 'x');
+  assert.equal(equation.conventionalReliable, null);
+  assert.match(equation.text, /not separately identifiable/);
+});
+
+test('HW8 a horizontal fit at a large response offset retains the mean offset', () => {
+  const a = 2 ** 48;
+  const result = analyzeRegression([[-1, a], [0, a + 0.25], [1, a]]);
+  const fit = result.yOnX;
+  assert.equal(fit.coefficients.slope, 0);
+  assert.equal(fit.coefficients.intercept, a + 0.0625);
+  assert.equal(predictFit(fit, 0), a + 0.0625);
+  close(fit.sse, 1 / 24, 1e-16);
+  assert.equal(fit.rSquared, 0);
+  assert.equal(result.r, 0);
+  assert.deepEqual(lineEquation(fit, [-1, 0, 1], 'ŷ', 'x'), {
+    text: 'ŷ = 281474976710656 + [0.08333333333333333]', anchored: true, conventionalReliable: false
+  });
+});
+
+test('HW8 scatter tick labels at the lower left have separate baselines', () => {
+  const svg = scatterChart(analyzeRegression(load('positive')));
+  const [, xBaseline] = svg.match(/y="(\d+)" text-anchor="middle">0\.52</);
+  const [, yBaseline] = svg.match(/y="(\d+)" text-anchor="end">5\.04</);
+  assert.ok(Number(xBaseline) - Number(yBaseline) >= 20);
+});
+
+const QUARTET_TABLE = [
+  [10, 804, 914, 746, 8, 658], [8, 695, 814, 677, 8, 576], [13, 758, 874, 1274, 8, 771],
+  [9, 881, 877, 711, 8, 884], [11, 833, 926, 781, 8, 847], [14, 996, 810, 884, 8, 704],
+  [6, 724, 613, 608, 8, 525], [4, 426, 310, 539, 19, 1250], [12, 1084, 913, 815, 8, 556],
+  [7, 482, 726, 642, 8, 791], [5, 568, 474, 573, 8, 689]
+];
+
+// Original paper, §3 table. Y is recorded as exact hundredths for the independent reference.
+const originalPairs = index => QUARTET_TABLE.map(row => index === 3 ? [row[4], row[5]] : [row[0], row[index + 1]]);
+const sumInt = values => values.reduce((a, b) => a + b, 0n);
+function exactReference(pairs) {
+  const n = BigInt(pairs.length);
+  const xs = pairs.map(([x]) => BigInt(x));
+  const ys = pairs.map(([, y]) => BigInt(y));
+  const sx = sumInt(xs), sy = sumInt(ys);
+  // Raw-moment subtraction here is on exact integers, independent of production centering.
+  const xx = n * sumInt(xs.map(x => x * x)) - sx * sx;
+  const yy = n * sumInt(ys.map(y => y * y)) - sy * sy;
+  const xy = n * sumInt(xs.map((x, i) => x * ys[i])) - sx * sy;
+  const unexplained = xx * yy - xy * xy;
+  const ratio = (a, b) => Number(a) / Number(b);
+  return {
+    xMean: ratio(sx, n), yMean: ratio(sy, 100n * n),
+    varianceX: ratio(xx, n * (n - 1n)), varianceY: ratio(yy, 10000n * n * (n - 1n)),
+    r: Math.sqrt(ratio(xy * xy, xx * yy)),
+    slopeY: ratio(xy, 100n * xx), interceptY: ratio(sy * xx - xy * sx, 100n * n * xx),
+    slopeX: ratio(100n * xy, yy), interceptX: ratio(sx * yy - xy * sy, n * yy),
+    sseY: ratio(unexplained, 10000n * n * xx), sseX: ratio(unexplained, n * yy),
+    rSquared: ratio(xy * xy, xx * yy)
+  };
+}
+
+test('HW8 four Anscombe presets preserve every observation from the published table', async () => {
+  assert.deepEqual(ANSCOMBE_PRESETS, ['anscombeI', 'anscombeII', 'anscombeIII', 'anscombeIV']);
+  assert.deepEqual(Object.keys(PRESETS).filter(key => key.startsWith('anscombe')), ANSCOMBE_PRESETS);
+  for (const [index, key] of ANSCOMBE_PRESETS.entries()) {
+    assert.equal(load(key).length, 11);
+    assert.deepEqual(load(key), originalPairs(index).map(([x, y]) => [x, y / 100]));
+  }
+  const page = await read('docs/homework-8/index.html');
+  assert.deepEqual([...page.matchAll(/<option value="(anscombe\w+)"/g)].map(match => match[1]), ANSCOMBE_PRESETS);
+  assert.match(page, /10\.1080\/00031305\.1973\.10478966/);
+});
+
+test('HW8 all Anscombe statistics agree with exact independent rational references', () => {
+  const correlations = [];
+  for (const [index, key] of ANSCOMBE_PRESETS.entries()) {
+    const reference = exactReference(originalPairs(index));
+    const result = analyzeRegression(load(key));
+    const { moments, yOnX, xOnY, r, identity } = result;
+    for (const [actual, expected] of [
+      [moments.x.mean, reference.xMean], [moments.y.mean, reference.yMean],
+      [moments.varianceX, reference.varianceX], [moments.varianceY, reference.varianceY],
+      [r, reference.r], [yOnX.coefficients.slope, reference.slopeY], [xOnY.coefficients.slope, reference.slopeX],
+      [yOnX.coefficients.intercept, reference.interceptY], [xOnY.coefficients.intercept, reference.interceptX],
+      [yOnX.sse, reference.sseY], [xOnY.sse, reference.sseX],
+      [yOnX.rSquared, reference.rSquared], [xOnY.rSquared, reference.rSquared],
+      [identity.product, reference.rSquared], [identity.signed, reference.r]
+    ]) close(actual, expected, 5e-14);
+    assert.equal(identity.agrees, true);
+    assert.equal(yOnX.satisfiesNormalEquations, true);
+    assert.equal(xOnY.satisfiesNormalEquations, true);
+    correlations.push(r);
+  }
+  assert.equal(new Set(correlations).size, 4);
+  assert.ok(Math.max(...correlations) - Math.min(...correlations) < 0.001);
+});
+
+test('HW8 Anscombe panels retain 44 points on shared axes with separately calculated in-bounds fits', () => {
+  let observations = 0;
+  const paths = [];
+  for (const [index, key] of ANSCOMBE_PRESETS.entries()) {
+    const svg = quartetPanel(analyzeRegression(load(key)), key.slice(8));
+    observations += [...svg.matchAll(/class="observation"/g)].length;
+    assert.doesNotMatch(svg, /NaN|Infinity/);
+    assert.match(svg, /X from 0 to 20, Y from 0 to 14/);
+    assert.deepEqual([...svg.matchAll(/y="149" text-anchor="middle">([^<]+)/g)].map(match => match[1]), ['0', '5', '10', '15', '20']);
+    assert.deepEqual([...svg.matchAll(/text-anchor="end">([^<]+)/g)].map(match => match[1]), ['0', '7', '14']);
+    const path = svg.match(/class="fit-y" d="M([^L]+)L([^"]+)"/);
+    paths.push(path[0]);
+    const reference = exactReference(originalPairs(index));
+    for (const point of path.slice(1)) {
+      const [x, y] = point.split(' ').map(Number);
+      assert.ok(x >= 30 && x <= 252 && y >= 16 && y <= 133);
+      const dataX = 20 * (x - 30) / 222;
+      const dataY = 14 * (133 - y) / 117;
+      close(dataY, reference.interceptY + reference.slopeY * dataX, 1e-7);
+    }
+  }
+  assert.equal(observations, 44);
+  assert.equal(new Set(paths).size, 4);
+});
+
+test('HW8 Anscombe IV loses its Y-on-X slope when the high-leverage observation is removed', () => {
+  const pairs = load('anscombeIV').filter(([x, y]) => x !== 19 || y !== 12.5);
+  assert.equal(pairs.length, 10);
+  const result = analyzeRegression(pairs);
+  assert.equal(result.moments.x.mean, 8);
+  assert.equal(result.moments.sxx, 0);
+  assert.equal(result.yOnX.coefficients, null);
+  assert.deepEqual(result.xOnY.coefficients, { slope: 0, intercept: 8 });
+  assert.equal(result.r, null);
+  assert.equal(result.identity, null);
 });

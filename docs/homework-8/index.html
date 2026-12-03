@@ -61,7 +61,7 @@
             <p>Dividing centered sums by n−1 gives b<sub>Y|X</sub> = s<sub>xy</sub>/s<sub>x</sub>² = r(s<sub>y</sub>/s<sub>x</sub>) and b<sub>X|Y</sub> = s<sub>xy</sub>/s<sub>y</sub>² = r(s<sub>x</sub>/s<sub>y</sub>). With both variances positive, the factors in standard deviation cancel.</p>
             <p class="equation"><code>b<sub>Y|X</sub>b<sub>X|Y</sub> = S<sub>xy</sub>²/(S<sub>xx</sub>S<sub>yy</sub>) = r².<br>√(b<sub>Y|X</sub>b<sub>X|Y</sub>) = |r|.<br>r = sign(b<sub>Y|X</sub>)√(b<sub>Y|X</sub>b<sub>X|Y</sub>), with sign(0) = 0.</code></p>
             <p>The principal square root gives r for positive correlation and −r for negative correlation. Both slopes have the sign of r. Each slope has units and can exceed one in magnitude, while their product stays in [0,1]. At |r| = 1 the two slopes are reciprocal and the lines coincide. At r = 0 the lines are horizontal (y = ȳ) and vertical (x = x̄).</p>
-            <p>For Y on X with positive response variation, R² = 1−SSE<sub>Y|X</sub>/S<sub>yy</sub>. Substituting the minimum gives R² = S<sub>xy</sub>²/(S<sub>xx</sub>S<sub>yy</sub>) = r². The same derivation for X on Y gives the same R² when both variables vary. The SSE values themselves have different response units squared. R² describes the share of observed response variation accounted for by the fitted line in this sample.</p>
+            <p>For Y on X with positive response variation, R² = 1−SSE<sub>Y|X</sub>/S<sub>yy</sub>. When both variables vary, substituting the minimum gives R² = S<sub>xy</sub>²/(S<sub>xx</sub>S<sub>yy</sub>) = r². The same derivation gives the same R² for X on Y. The SSE values themselves have different response units squared. R² describes the share of observed response variation accounted for by the fitted line in this sample.</p>
           </section>
 
           <section id="analysis" aria-labelledby="analysis-title">
@@ -75,6 +75,12 @@
                   <option value="negative">Negative correlation</option>
                   <option value="nonlinear">Quadratic dependence</option>
                   <option value="perfect">Perfect linear relationship</option>
+                  <optgroup label="Anscombe’s quartet">
+                    <option value="anscombeI">Anscombe I — approximately linear</option>
+                    <option value="anscombeII">Anscombe II — nonlinear</option>
+                    <option value="anscombeIII">Anscombe III — influential outlier</option>
+                    <option value="anscombeIV">Anscombe IV — high-leverage observation</option>
+                  </optgroup>
                   <option value="custom">Custom CSV</option>
                 </select>
               </div></div>
@@ -92,6 +98,7 @@
             <div id="results" hidden>
               <h3>Both regression lines</h3>
               <p class="equation"><code id="equation-y"></code><br><code id="equation-x"></code></p>
+              <p class="field-help" id="equation-note" hidden>Use the displayed anchored equation for numerical prediction. An intercept marked “limited” can lose accuracy when combined with the predictor term.</p>
               <p id="interpretation"></p>
               <div class="control-grid">
                 <label for="residual-mode">Residual display</label>
@@ -156,7 +163,7 @@
               <p>Dividing by 4 gives sample variances 2.5 and 10 and covariance 4. Pearson r = 16/√400 = 0.8. The slopes 16/10 = 1.6 and 16/40 = 0.4 give ŷ = 5.2+1.6x and x̂ = −1+0.4y. At the common centroid (3,10) the lines agree. The slope product is 0.64, its square root is 0.8 and both R² values are 0.64. The minimum SSE values are 40−256/10 = 14.4 and 10−256/40 = 3.6.</p>
               <p>Under Y ↦ 20−Y, S<sub>xy</sub> changes to −16 while S<sub>xx</sub> and S<sub>yy</sub> stay the same. The slopes become −1.6 and −0.4. The square root remains 0.8, and restoring the common negative sign yields r = −0.8.</p>
             </details>
-            <p>I compute the means relative to observed anchors, then sum products of centered offsets with compensated addition. Predictions and residuals use centered coordinates to avoid subtracting large rounded fitted values. The equations display rounded coefficients, while the checks use the calculated values. For tightly clustered data with a large offset, the chart labels that axis relative to its anchor.</p>
+            <p>I compute the means relative to observed anchors and use compensated sums for the centered products and intercept terms. When the conventional equation loses accuracy relative to the response spread, the displayed equation uses the same anchors and offsets as the fit. Residuals are computed in centered coordinates before predictions round to the original units. The chart labels tightly clustered coordinates relative to their anchor. Binary64 arithmetic still limits the precision of products, intercepts and fitted values.</p>
             <details><summary>View Centered bivariate moments in JavaScript</summary>
               <figure class="source-figure">
                 <figcaption id="bivariate-moments-caption">Centered bivariate moments · executed source</figcaption>
@@ -190,6 +197,26 @@
               </figure>
               <a class="source-link" href="./js/regression.js">Complete source file</a>
             </details>
+            <h3>Anscombe’s quartet</h3>
+            <p>These four sets of 11 observations from <a href="#anscombe-reference">Anscombe’s original table</a> give nearly identical values of Pearson r and nearly identical least-squares lines. The scatterplots reveal four different patterns.</p>
+            <div id="quartet-comparison" hidden>
+              <p class="field-help" id="quartet-description">All four plots use X from 0 to 20 and Y from 0 to 14. Each line is the separately fitted Y-on-X regression. The dataset selector above loads the pairs for analysis in either direction.</p>
+              <div id="quartet-charts" class="quartet-charts" role="group" aria-labelledby="quartet-description"></div>
+              <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="quartet-caption">
+                <table class="numeric-table quartet-table">
+                  <caption id="quartet-caption">Calculated correlation and Y-on-X fit for each dataset</caption>
+                  <thead><tr><th scope="col">Set</th><th scope="col">Pearson r</th><th scope="col">Intercept</th><th scope="col">Slope</th><th scope="col">R²</th></tr></thead>
+                  <tbody id="quartet-rows"></tbody>
+                </table>
+              </div>
+            </div>
+            <ul class="quartet-patterns">
+              <li><strong>I.</strong> The scatter is roughly linear, with points on both sides of the fit.</li>
+              <li><strong>II.</strong> A pronounced curve makes the straight line a poor description of the pattern.</li>
+              <li><strong>III.</strong> Most points follow a shallower line. The point at (13, 12.74) substantially changes the fit and correlation.</li>
+              <li><strong>IV.</strong> The point at (19, 12.50) supplies all the predictor variation away from X = 8. Removing it leaves X constant, so neither the Y-on-X slope nor Pearson r can be identified.</li>
+            </ul>
+            <p>The numerical summaries describe linear association. A scatterplot also shows curvature and the observations that can dominate a least-squares fit.</p>
           </section>
 
           <section id="independence" aria-labelledby="independence-title">
@@ -210,6 +237,7 @@
               <li>NIST Dataplot, <a href="https://www.itl.nist.gov/div898/software/dataplot/refman2/auxillar/correlat.htm">Correlation</a>. Centered sums and Pearson’s coefficient.</li>
               <li>NIST/SEMATECH Engineering Statistics Handbook, <a href="https://www.itl.nist.gov/div898/handbook/pmd/section4/pmd431.htm">Least Squares</a> and <a href="https://www.itl.nist.gov/div898/handbook/pmd/section1/pmd141.htm">Linear Least Squares Regression</a>. Straight-line fitting and its limitations.</li>
               <li>MIT OpenCourseWare, <a href="https://ocw.mit.edu/courses/2-854-introduction-to-manufacturing-systems-fall-2016/pages/lecture-notes/notes-on-covariance/">Notes on Covariance</a>. Expectation factorization under independence.</li>
+              <li id="anscombe-reference">F. J. Anscombe (1973), <a href="https://doi.org/10.1080/00031305.1973.10478966">Graphs in Statistical Analysis</a>, <em>The American Statistician</em> 27(1), 17–21. The four datasets are from the table in Section 3.</li>
             </ul>
           </section>
         </article>

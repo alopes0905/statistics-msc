@@ -47,9 +47,8 @@ function tick(value) {
   return Number(value.toPrecision(4)).toString();
 }
 
-function axis([low, high], center, name, pixelStart, pixelEnd) {
+function axis([low, high], center, name, pixelStart, pixelEnd, positions = [0, 1 / 3, 2 / 3, 1]) {
   const span = high - low;
-  const positions = [0, 1 / 3, 2 / 3, 1];
   // Small variation at a large offset needs relative tick labels to remain distinguishable.
   const relative = Math.abs(center.mean) > 100 * span;
   return {
@@ -71,7 +70,7 @@ export function scatterChart(result, mode) {
     `<path class="${css}" d="M${pair(segment[0])}L${pair(segment[1])}"/>`;
   const xGrid = x.ticks.map(([value, label]) => {
     const p = x.map(value);
-    return `<path class="grid-line" d="M${p} ${TOP}V${BOTTOM}"/><text x="${p}" y="267" text-anchor="middle">${label}</text>`;
+    return `<path class="grid-line" d="M${p} ${TOP}V${BOTTOM}"/><text x="${p}" y="${BOTTOM + 24}" text-anchor="middle">${label}</text>`;
   }).join('');
   const yGrid = y.ticks.map(([value, label]) => {
     const p = y.map(value);
@@ -91,6 +90,27 @@ ${xGrid}${yGrid}
 ${residuals.map(segment => line(segment, 'residual')).join('')}
 ${line(forward, 'fit-y')}${line(reverse, 'fit-x')}${marks}
 <path class="centroid" d="M${cx} ${cy - 6}l6 6 -6 6 -6 -6z"/>
-<text x="${(LEFT + RIGHT) / 2}" y="291" text-anchor="middle">${x.label}</text><text x="${LEFT}" y="17">${y.label}</text>
+<text x="${(LEFT + RIGHT) / 2}" y="293" text-anchor="middle">${x.label}</text><text x="${LEFT}" y="17">${y.label}</text>
+</svg>`;
+}
+
+const QUARTET_AXES = Object.freeze([Object.freeze([0, 20]), Object.freeze([0, 14])]);
+
+export function quartetPanel(result, label) {
+  const { moments, yOnX, r } = result;
+  const ranges = QUARTET_AXES.map((limits, i) => limits.map(edge => edge - moments[i === 0 ? 'x' : 'y'].mean));
+  const x = axis(ranges[0], moments.x, 'X', 30, 252, [0, 0.25, 0.5, 0.75, 1]);
+  const y = axis(ranges[1], moments.y, 'Y', 133, 16, [0, 0.5, 1]);
+  const line = clippedLine([1, yOnX.coefficients.slope], ranges);
+  const xy = ([a, b]) => `${x.map(a).toFixed(6)} ${y.map(b).toFixed(6)}`;
+  const vertical = x.ticks.map(([v, name]) =>
+    `<path class="grid-line" d="M${x.map(v)} 16V133"/><text x="${x.map(v)}" y="149" text-anchor="middle">${name}</text>`).join('');
+  const horizontal = y.ticks.map(([v, name]) =>
+    `<path class="grid-line" d="M30 ${y.map(v)}H252"/><text x="24" y="${y.map(v) + 4}" text-anchor="end">${name}</text>`).join('');
+  const points = moments.centered.map(([a, b]) => `<circle class="observation" cx="${x.map(a)}" cy="${y.map(b)}" r="2.7"/>`).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 170" role="img" aria-label="Anscombe ${label}. Eleven observations and Y on X fit. X from 0 to 20, Y from 0 to 14. Pearson r ${r.toFixed(5)}.">
+<title>Anscombe ${label}</title><desc>Common axes across the quartet. Points are observed pairs and the solid line is this dataset’s own least-squares fit.</desc>
+${vertical}${horizontal}<path class="fit-y" d="M${xy(line[0])}L${xy(line[1])}"/>${points}
+<text x="33" y="11">Y</text><text x="141" y="166" text-anchor="middle">X</text>
 </svg>`;
 }

@@ -1,6 +1,7 @@
-import { PRESETS, parsePairedCSV } from './dataset.js';
+import { ANSCOMBE_PRESETS, PRESETS, parsePairedCSV } from './dataset.js';
 import { analyzeRegression, IDENTITY_TOLERANCE } from './regression.js';
-import { scatterChart } from './charts.js';
+import { quartetPanel, scatterChart } from './charts.js';
+import { format, lineEquation } from './equations.js';
 
 const byId = id => document.getElementById(id);
 const form = byId('analysis-form');
@@ -10,13 +11,6 @@ const residualMode = byId('residual-mode');
 const status = byId('analysis-status');
 const results = byId('results');
 let current = null;
-
-function format(value) {
-  if (value === null) return 'Undefined';
-  if (typeof value !== 'number') return value;
-  if (value !== 0 && (Math.abs(value) < 1e-4 || Math.abs(value) >= 1e8)) return value.toExponential(6);
-  return Number(value.toPrecision(8)).toString();
-}
 
 function tableRows(id, rows) {
   const elements = rows.map(([label, ...values]) => {
@@ -35,18 +29,14 @@ function tableRows(id, rows) {
   byId(id).replaceChildren(...elements);
 }
 
-function lineEquation(fit, response, predictor, mean) {
-  if (fit.coefficients === null) {
-    return `${response} fitted at the observed predictor value = ${format(mean)}. Slope and intercept are not separately identifiable.`;
-  }
-  const { intercept, slope } = fit.coefficients;
-  return `${response} = ${format(intercept)} ${slope < 0 ? '−' : '+'} ${format(Math.abs(slope))}${predictor}`;
+function svgElement(markup) {
+  const svg = new DOMParser().parseFromString(markup, 'image/svg+xml').documentElement;
+  return document.importNode(svg, true);
 }
 
 function showChart() {
   if (current === null) return;
-  const svg = new DOMParser().parseFromString(scatterChart(current, residualMode.value), 'image/svg+xml').documentElement;
-  byId('scatter').replaceChildren(document.importNode(svg, true));
+  byId('scatter').replaceChildren(svgElement(scatterChart(current, residualMode.value)));
 }
 
 function interpretation({ moments, r, identity, yOnX, xOnY }) {
@@ -69,16 +59,28 @@ function interpretation({ moments, r, identity, yOnX, xOnY }) {
   return `The sample has a ${r > 0 ? 'positive' : 'negative'} linear association. The fits predict different responses and minimize different squared errors. The slope product gives |r| after taking its square root, and the common slope sign recovers r.`;
 }
 
-function render(result) {
+function render(result, points) {
   const { moments: m, r, yOnX, xOnY, identity } = result;
+  const directions = [yOnX, xOnY];
+  const equations = [
+    lineEquation(yOnX, points.map(([x]) => x), 'ŷ', 'x'),
+    lineEquation(xOnY, points.map(([, y]) => y), 'x̂', 'y')
+  ];
+  const displayedCoefficient = (fit, key, index) => {
+    if (fit.coefficients === null) return null;
+    const equation = equations[index];
+    const value = fit.coefficients[key];
+    if (key === 'intercept' && !equation.conventionalReliable) return `${value} (limited)`;
+    return equation.anchored ? String(value) : value;
+  };
   tableRows('moments-rows', [
     ['Pairs n', m.n], ['Mean x̄', m.x.mean], ['Mean ȳ', m.y.mean],
     ['Sxx', m.sxx], ['Syy', m.syy], ['Sxy', m.sxy], ['Sample variance of X', m.varianceX],
     ['Sample variance of Y', m.varianceY], ['Sample covariance', m.covariance], ['Pearson r', r]
   ]);
   tableRows('fit-rows', [
-    ['Intercept', yOnX.coefficients?.intercept ?? null, xOnY.coefficients?.intercept ?? null],
-    ['Slope', yOnX.coefficients?.slope ?? null, xOnY.coefficients?.slope ?? null],
+    ['Intercept', ...directions.map((fit, i) => displayedCoefficient(fit, 'intercept', i))],
+    ['Slope', ...directions.map((fit, i) => displayedCoefficient(fit, 'slope', i))],
     ['SSE', yOnX.sse, xOnY.sse], ['R²', yOnX.rSquared, xOnY.rSquared],
     ['Σ residuals', yOnX.residualSum, xOnY.residualSum],
     ['Σ predictor × residual', yOnX.predictorCross, xOnY.predictorCross],
@@ -93,8 +95,9 @@ function render(result) {
   ]);
   byId('identity-status').textContent = identity === null ? 'The identity requires variation in both variables.' :
     `The signed reconstruction ${identity.agrees ? 'agrees with' : 'differs from'} Pearson r. Absolute tolerance: ${format(IDENTITY_TOLERANCE)}.`;
-  byId('equation-y').textContent = lineEquation(yOnX, 'ŷ', 'x', m.y.mean);
-  byId('equation-x').textContent = lineEquation(xOnY, 'x̂', 'y', m.x.mean);
+  byId('equation-y').textContent = equations[0].text;
+  byId('equation-x').textContent = equations[1].text;
+  byId('equation-note').hidden = !equations.some(equation => equation.anchored);
   byId('interpretation').textContent = interpretation(result);
   byId('legend-y').hidden = yOnX.coefficients === null;
   byId('legend-x').hidden = xOnY.coefficients === null;
@@ -112,8 +115,9 @@ function invalidate(message = 'Dataset changed. Analyze the pairs to update the 
 function analyze() {
   invalidate();
   try {
-    current = analyzeRegression(parsePairedCSV(input.value));
-    render(current);
+    const points = parsePairedCSV(input.value);
+    current = analyzeRegression(points);
+    render(current, points);
     results.hidden = false;
     status.dataset.state = 'success';
     status.textContent = `Analyzed ${current.moments.n} paired observations.`;
@@ -137,3 +141,22 @@ form.addEventListener('submit', event => { event.preventDefault(); analyze(); })
 byId('analyze').disabled = false;
 input.value = PRESETS.positive;
 analyze();
+
+function renderQuartet() {
+  const rows = ANSCOMBE_PRESETS.map(key => {
+    const label = key.slice('anscombe'.length);
+    const result = analyzeRegression(parsePairedCSV(PRESETS[key]));
+    const { r, yOnX } = result;
+    const panel = document.createElement('figure');
+    const caption = document.createElement('figcaption');
+    caption.textContent = `${label} · r = ${r.toFixed(5)}`;
+    panel.append(caption, svgElement(quartetPanel(result, label)));
+    byId('quartet-charts').append(panel);
+    return [label, r, yOnX.coefficients.intercept, yOnX.coefficients.slope, yOnX.rSquared]
+      .map(value => typeof value === 'number' ? value.toFixed(6) : value);
+  });
+  tableRows('quartet-rows', rows);
+  byId('quartet-comparison').hidden = false;
+}
+
+renderQuartet();

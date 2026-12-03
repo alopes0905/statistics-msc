@@ -93,5 +93,18 @@
 .hw8-page .chart-legend .legend-data::before { content: "●"; color: var(--color-accent); }
 .hw8-page .chart-legend .legend-centroid::before { content: "◇"; }
 .hw8-page #results .control-grid { max-width: 22rem; display: block; }
+.hw8-page .quartet-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  max-width: 39rem;
+  margin-block: var(--space-4);
+}
+.hw8-page .quartet-charts figure { min-width: 0; margin: 0; }
+.hw8-page .quartet-charts svg { display: block; width: 100%; height: auto; }
+.hw8-page .quartet-charts text { fill: var(--color-muted); font: 11px var(--font-body); }
+.hw8-page .quartet-table :is(th, td) { min-width: 0; }
+.hw8-page .quartet-patterns { margin-block: var(--space-4); padding-inline-start: var(--space-5); }
 .hw8-page [hidden] { display: none; }
 @media (max-width: 40rem) { .hw8-page .control-grid { grid-template-columns: 1fr; gap: 0; } }
+@media (max-width: 34rem) { .hw8-page .quartet-charts { grid-template-columns: 1fr; } }

@@ -53,10 +53,28 @@ export function pearsonCorrelation({ sxx, syy, sxy }) {
   return Math.max(-1, Math.min(1, r));
 }
 
+function fitCoefficients(predictor, response, predictorSS, sxy) {
+  if (predictorSS === 0) return null;
+  const slope = sxy / predictorSS;
+  // Sum the anchor and offset terms separately. The displayed means have already rounded.
+  const terms = [response.anchor, -slope * predictor.anchor, response.meanOffset, -slope * predictor.meanOffset];
+  return { slope, intercept: sumBy(terms, value => value) };
+}
+
 export function regressionCoefficients({ x, y, sxx, syy, sxy }) {
-  const yOnX = sxx === 0 ? null : { slope: sxy / sxx, intercept: y.mean - (sxy / sxx) * x.mean };
-  const xOnY = syy === 0 ? null : { slope: sxy / syy, intercept: x.mean - (sxy / syy) * y.mean };
-  return { yOnX, xOnY };
+  return {
+    yOnX: fitCoefficients(x, y, sxx, sxy),
+    xOnY: fitCoefficients(y, x, syy, sxy)
+  };
+}
+
+/** Return the fitted response in original units. Residuals are evaluated before this final rounding. */
+export function predictFit({ coefficients, basis }, value) {
+  if (!Number.isFinite(value)) throw new RangeError('A prediction requires a finite predictor.');
+  const { predictor, response } = basis;
+  if (coefficients === null) return value === predictor.anchor ? response.mean : null;
+  const centered = (value - predictor.anchor) - predictor.meanOffset;
+  return response.anchor + (response.meanOffset + coefficients.slope * centered);
 }
 // #endregion directional-fits
 
@@ -64,6 +82,7 @@ function evaluateFit(moments, coefficients, predictor) {
   const response = 1 - predictor;
   const { centered, sxx, syy } = moments;
   const predictorCenter = predictor === 0 ? moments.x : moments.y;
+  const responseCenter = response === 0 ? moments.x : moments.y;
   const predictorSS = predictor === 0 ? sxx : syy;
   const responseSS = response === 0 ? sxx : syy;
   // A constant predictor still has uniquely determined fitted values at the observed coordinate.
@@ -81,7 +100,11 @@ function evaluateFit(moments, coefficients, predictor) {
   const satisfiesNormalEquations =
     Math.abs(residualSum) <= IDENTITY_TOLERANCE * Math.sqrt(moments.n * responseSS) &&
     Math.abs(centeredCross) <= IDENTITY_TOLERANCE * Math.sqrt(predictorSS) * Math.sqrt(responseSS);
-  return { coefficients, projected, residuals, sse, rSquared, residualSum, predictorCross, centeredCross, satisfiesNormalEquations };
+  return {
+    coefficients, basis: { predictor: predictorCenter, response: responseCenter },
+    responseScale: Math.sqrt(responseSS / moments.n),
+    projected, residuals, sse, rSquared, residualSum, predictorCross, centeredCross, satisfiesNormalEquations
+  };
 }
 
 // #region identity-check
