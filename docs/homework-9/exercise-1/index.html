@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Homework 9, Exercise 1. I derive the laws of arrival and waiting times and compare them with repeated simulations.">
+    <meta name="color-scheme" content="light dark">
+    <title>Homework 9 · Exercise 1 · Poisson Process · Statistics Lab</title>
+    <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../style.css">
+    <script type="module" src="../../assets/js/site.js"></script>
+    <script type="module" src="./js/app.js"></script>
+  </head>
+  <body id="top" class="hw9-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header"><div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Statistics Lab home"><span class="brand-mark" aria-hidden="true">Σ</span><span>Statistics Lab<span class="brand-context">MSc in Cybersecurity</span></span></a>
+    </div></header>
+    <main id="main" tabindex="-1" class="container hw9-report">
+      <header class="homework-header">
+        <a class="back-link" href="../"><span aria-hidden="true">←</span> Homework 9</a>
+        <p class="eyebrow">Homework 9 · Exercise 1</p>
+        <h1>Poisson Process</h1>
+        <p>I derive the laws of arrival and waiting times and compare them with repeated simulations.</p>
+        <nav class="exercise-links" aria-label="Other Homework 9 exercises"><a href="../exercise-2/">Exercise 2 · Quadratic Regression</a><a href="../supplement-1b/">Supplement 1.B</a></nav>
+      </header>
+      <div class="homework-layout">
+        <nav class="contents-nav" aria-label="Page contents">
+          <p class="eyebrow">On this page</p>
+          <ol><li><a href="#process">01 · Poisson process</a></li><li><a href="#distributions">02 · Distribution proofs</a></li><li><a href="#simulation">03 · Simulation</a></li><li><a href="#interpretation">04 · Interpretation</a></li><li><a class="references-link" href="#references">References</a></li></ol>
+        </nav>
+        <article class="homework-article" aria-label="Exercise 1 report">
+          <section id="process" aria-labelledby="process-title">
+            <h2 id="process-title"><span class="section-number" aria-hidden="true">01</span> The Poisson process</h2>
+            <p>Let N(t) count arrivals in (0,t]. A homogeneous Poisson process has a constant rate λ &gt; 0 and starts at N(0) = 0. Its right-continuous counting paths have independent increments over disjoint intervals. Increments are stationary, so the count over (s,s+t] has the Poisson law with parameter λt for every s,t ≥ 0.</p>
+            <p class="equation"><code>P(N(t)=j) = e<sup>−λt</sup>(λt)<sup>j</sup>/j!, &nbsp; j = 0,1,2,…</code></p>
+            <p>Writing μ = λt, the sums for E[N(t)] and E[N(t)(N(t)−1)] shift the Poisson series by one and two indices, giving μ and μ². Hence E[N(t)] = Var(N(t)) = λt. The rate λ is the expected number of arrivals per unit time.</p>
+            <p>Set T₀ = 0 and Tₖ = inf{t ≥ 0 | N(t) ≥ k}. Tₖ is the time of the kth arrival measured from the start. Wₖ = Tₖ−Tₖ₋₁ is the interval immediately before it, and Tₖ = Σᵢ₌₁ᵏ Wᵢ. Thus N(t) measures a count and both Tₖ and Wₖ measure time. A hypothetical stream of independent alerts at constant intensity gives a concrete example.</p>
+          </section>
+          <section id="distributions" aria-labelledby="distributions-title">
+            <h2 id="distributions-title"><span class="section-number" aria-hidden="true">02</span> Theoretical distributions and proofs</h2>
+            <h3>Exponential waiting and memorylessness</h3>
+            <p>For t ≥ 0, the first wait exceeds t exactly when the interval is empty. Therefore P(W₁ &gt; t) = P(N(t) = 0) = e<sup>−λt</sup>. Its CDF is 1−e<sup>−λt</sup> and differentiating gives the density λe<sup>−λt</sup>. Both the CDF and density are zero at negative times.</p>
+            <p>Integration by parts gives E[W₁] = ∫₀∞ e<sup>−λt</sup> dt = 1/λ and E[W₁²] = 2∫₀∞ te<sup>−λt</sup> dt = 2/λ². Thus Var(W₁) = 1/λ². For s,t ≥ 0, the ratio e<sup>−λ(s+t)</sup>/e<sup>−λs</sup> = e<sup>−λt</sup> gives P(W₁ &gt; s+t | W₁ &gt; s) = P(W₁ &gt; t). Given that the wait has lasted s units, the remaining time has the original exponential law.</p>
+            <h3>Why all the waits are independent and exponential</h3>
+            <p>Start with iid Exponential(λ) waits and form their cumulative sums Tₖ. The strong law gives Tₖ/k → 1/λ almost surely, so finitely many arrivals occur on every bounded interval. The change of variables wᵢ = tᵢ−tᵢ₋₁ has triangular Jacobian with determinant 1. Thus the product density of the first n waits becomes λⁿe<sup>−λtₙ</sup> on 0 &lt; t₁ &lt; ⋯ &lt; tₙ. Requiring exactly n arrivals through T ≥ tₙ also requires the next wait to exceed T−tₙ, multiplying the density by e<sup>−λ(T−tₙ)</sup>.</p>
+            <p>The resulting density is constant, λⁿe<sup>−λT</sup>. The ordered simplex through T has volume Tⁿ/n! by permutation symmetry of the n-dimensional cube. This gives the Poisson probability for n arrivals. The case n = 0 is the first-wait survival probability.</p>
+            <p>For a partition of [0,T] into intervals of lengths Δᵢ with prescribed counts nᵢ, let n = Σᵢnᵢ. The allowed ordered arrivals occupy a product of simplices of volume ∏ᵢ Δᵢ<sup>nᵢ</sup>/nᵢ!. Integrating the same constant density gives</p>
+            <p class="equation"><code>P(all prescribed counts) = ∏ᵢ [e<sup>−λΔᵢ</sup>(λΔᵢ)<sup>nᵢ</sup>/nᵢ!].</code></p>
+            <p>This factors into independent Poisson increments with laws depending only on interval lengths. These increments determine the joint laws of the counts at all fixed times. Counts at rational times determine the arrival times by monotonicity and right continuity. Therefore the arrival and interarrival laws of a homogeneous Poisson process agree with this construction, and all Wₖ are iid Exponential(λ).</p>
+            <h3>The kth arrival has an Erlang distribution</h3>
+            <p>The event Tₖ ≤ t equals N(t) ≥ k. Taking the complementary Poisson sum gives, for t ≥ 0,</p>
+            <p class="equation"><code>F<sub>Tₖ</sub>(t) = 1 − e<sup>−λt</sup> Σ<sub>j=0</sub><sup>k−1</sup>(λt)<sup>j</sup>/j!.</code></p>
+            <p>Let x = λt. Differentiating with respect to t gives λe<sup>−x</sup> times the difference between Σ<sub>j=0</sub><sup>k−1</sup>x<sup>j</sup>/j! and Σ<sub>j=0</sub><sup>k−2</sup>x<sup>j</sup>/j!. All but the last term cancel. The second sum is empty at k = 1.</p>
+            <p class="equation"><code>f<sub>Tₖ</sub>(t) = λ<sup>k</sup>t<sup>k−1</sup>e<sup>−λt</sup>/(k−1)!.</code></p>
+            <p>This is Gamma with shape k and rate λ, called Erlang for integer k. By linearity E[Tₖ] = k/λ. Independence makes the covariances vanish, so Var(Tₖ) = k/λ², as in the <a href="../../homework-7/exercise-1/#limit-theorems">variance calculation in Homework 7</a>. At k = 1 the arrival law is exponential. Later absolute arrival times have a different shape for each index.</p>
+          </section>
+          <section id="simulation" aria-labelledby="simulation-title">
+            <h2 id="simulation-title"><span class="section-number" aria-hidden="true">03</span> Simulation and empirical comparison</h2>
+            <p>Inverting the exponential CDF gives W = −log(1−U)/λ for U uniform on (0,1). I use <code>Math.log1p</code> and a seeded Park–Miller generator with strictly interior draws. I generate 20 arrivals per trajectory and select one Wₖ and one Tₖ from each. This gives one observation per trajectory for each law, without imposing an observation horizon. The work is bounded by 200,000 waits per run.</p>
+            <form id="simulation-form" class="experiment" novalidate>
+              <div class="control-grid">
+                <div><label for="rate">Rate λ</label><input id="rate" type="number" min="0.1" max="10" step="any" value="2"></div>
+                <div><label for="count">Trajectories M</label><input id="count" type="number" min="100" max="10000" value="5000"></div>
+                <div><label for="index">Arrival index k</label><input id="index" type="number" min="1" max="20" value="5"></div>
+                <div><label for="seed">Seed</label><input id="seed" type="number" min="1" max="2147483646" value="2026"></div>
+              </div>
+              <p class="field-help">λ from 0.1 to 10 · M from 100 to 10,000 · k from 1 to 20 · integer seed from 1 to 2,147,483,646</p>
+              <button type="submit" id="simulate" disabled>Run simulation</button>
+              <p id="simulation-status" role="status">JavaScript is required to run the simulation.</p>
+            </form>
+            <div id="simulation-results" hidden>
+              <figure class="chart-figure">
+                <figcaption>Counting paths for the first three trajectories</figcaption>
+                <div id="trajectory-plot" class="plot"></div>
+                <p class="field-help">Horizontal gaps between jumps are the waits. Each right-continuous path ends at its twentieth arrival.</p>
+              </figure>
+              <div class="mode-control"><label for="plot-mode">Distribution view</label><select id="plot-mode"><option value="pdf">Density · histogram and PDF</option><option value="cdf">Cumulative probability · empirical and theoretical CDFs</option></select></div>
+              <div class="chart-grid">
+                <figure class="chart-figure"><figcaption id="waiting-label"></figcaption><div id="waiting-plot" class="plot"></div></figure>
+                <figure class="chart-figure"><figcaption id="arrivals-label"></figcaption><div id="arrivals-plot" class="plot"></div></figure>
+              </div>
+              <p class="field-help" id="plot-key"></p>
+              <p class="field-help">Each horizontal scale includes its full sample. Histogram height is bin count divided by M times the bin width.</p>
+              <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="comparison-caption">
+                <table class="numeric-table">
+                  <caption id="comparison-caption">Empirical and theoretical moments and CDF distances</caption>
+                  <thead><tr><th scope="col">Measure</th><th scope="col">Interarrival Wₖ</th><th scope="col">Arrival Tₖ</th></tr></thead>
+                  <tbody id="comparison-rows"></tbody>
+                </table>
+              </div>
+            </div>
+            <p>The empirical CDF is F̂<sub>M</sub>(t) = (1/M)Σᵢ 1{Zᵢ ≤ t}. The descriptive Kolmogorov–Smirnov distance D<sub>M</sub> = sup<sub>t</sub>|F̂<sub>M</sub>(t)−F(t)| is the largest vertical gap. For a continuous F, the two extrema over sorted z<sub>(i)</sub> are maxᵢ[i/M−F(z<sub>(i)</sub>)] and maxᵢ[F(z<sub>(i)</sub>)−(i−1)/M]. I group ties and evaluate both sides of each jump. The reported variance uses the sample denominator M−1.</p>
+            <p>The exponential CDF uses <code>expm1</code>. For the Erlang CDF I divide both Poisson tail sums by the mass at k. The rescaled lower sum A decreases with x = λt and the upper sum B increases. The CDF is B/(A+B), with a power-of-two factor to keep A finite in the calculation. At tiny x the leading term xᵏ/k! suffices within roundoff, and at very large x the survival probability is below roundoff. The Erlang density uses logs.</p>
+            <details>
+              <summary>View seeded inverse transform and fixed-index sampling</summary>
+              <figure class="source-figure">
+                <figcaption id="trajectory-caption">seeded inverse transform and fixed-index sampling · executed source</figcaption>
+                <div class="source-viewer" data-source="./js/simulation.js" data-region="trajectory">
+                  <div class="source-toolbar"><strong>seeded inverse transform and fixed-index sampling</strong><button class="copy-button" type="button" data-copy-source disabled aria-label="Copy seeded inverse transform and fixed-index sampling">Copy code</button></div>
+                  <pre tabindex="0" aria-labelledby="trajectory-caption"><code data-source-code>Source preview requires JavaScript.</code></pre>
+                  <p class="source-status" role="status" data-source-status>The excerpt will load from its source file.</p>
+                </div>
+              </figure>
+              <a class="source-link" href="./js/simulation.js">Complete source file</a>
+            </details>
+            <details>
+              <summary>View Erlang CDF</summary>
+              <figure class="source-figure">
+                <figcaption id="erlang-cdf-caption">Erlang CDF · executed source</figcaption>
+                <div class="source-viewer" data-source="./js/distributions.js" data-region="erlang-cdf">
+                  <div class="source-toolbar"><strong>Erlang CDF</strong><button class="copy-button" type="button" data-copy-source disabled aria-label="Copy Erlang CDF">Copy code</button></div>
+                  <pre tabindex="0" aria-labelledby="erlang-cdf-caption"><code data-source-code>Source preview requires JavaScript.</code></pre>
+                  <p class="source-status" role="status" data-source-status>The excerpt will load from its source file.</p>
+                </div>
+              </figure>
+              <a class="source-link" href="./js/distributions.js">Complete source file</a>
+            </details>
+            <details>
+              <summary>View sample comparison</summary>
+              <figure class="source-figure">
+                <figcaption id="empirical-comparison-caption">sample comparison · executed source</figcaption>
+                <div class="source-viewer" data-source="./js/simulation.js" data-region="empirical-comparison">
+                  <div class="source-toolbar"><strong>sample comparison</strong><button class="copy-button" type="button" data-copy-source disabled aria-label="Copy sample comparison">Copy code</button></div>
+                  <pre tabindex="0" aria-labelledby="empirical-comparison-caption"><code data-source-code>Source preview requires JavaScript.</code></pre>
+                  <p class="source-status" role="status" data-source-status>The excerpt will load from its source file.</p>
+                </div>
+              </figure>
+              <a class="source-link" href="./js/simulation.js">Complete source file</a>
+            </details>
+          </section>
+          <section id="interpretation" aria-labelledby="interpretation-title">
+            <h2 id="interpretation-title"><span class="section-number" aria-hidden="true">04</span> Interpretation and limitations</h2>
+            <p>At λ = 2 and k = 5, the theoretical mean and variance are 0.5 and 0.25 for W₅, and 2.5 and 1.25 for T₅. At k = 1, W₁ and T₁ are the same observation on each path, so the two empirical curves coincide. At later indices, arrival times accumulate several waits. Even though the waits are independent in the model, different arrival times on a path share waits, and the two selected samples share Wₖ within each trajectory.</p>
+            <p>Under iid sampling, the strong law gives almost-sure convergence of the sample first and second moments. The Glivenko–Cantelli theorem gives uniform almost-sure convergence of the empirical CDF to the true CDF. Finite-run errors can grow or shrink when M changes. The seed makes the numerical comparison reproducible, while the algebra establishes the laws. Real alert streams can be bursty, dependent or time-varying, which would violate this homogeneous model.</p>
+          </section>
+          <section id="references" aria-labelledby="references-title">
+            <h2 id="references-title">References</h2>
+            <ul class="references">
+              <li>Robert G. Gallager, MIT OpenCourseWare, <a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3a19ce0e02d0008877351bfa24f3716a_MIT6_262S11_chap02.pdf">Discrete Stochastic Processes, Chapter 2</a>. Interarrivals and independent Poisson increments.</li>
+              <li>NIST Digital Library of Mathematical Functions, <a href="https://dlmf.nist.gov/8.4#E9">§8.4, equation 8.4.9</a>. Integer-shape incomplete gamma identity.</li>
+            </ul>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="container footer-inner"><p>Statistics · MSc in Cybersecurity</p><a href="#top">Back to top ↑</a></div></footer>
+  </body>
+</html>

@@ -1,0 +1,96 @@
+/* Homework 9 uses the established report layout; all selectors are scoped. */
+.hw9-page { --text-small: 0.9375rem; }
+.hw9-page .header-inner { min-height: 5rem; padding-block: var(--space-4); flex-direction: row; align-items: center; }
+.hw9-page .hw9-report { font-size: 1.0625rem; line-height: 1.6; }
+.hw9-page :is(h1, h2) { font-family: var(--font-body); font-weight: 650; line-height: 1.25; letter-spacing: -0.02em; }
+.hw9-page h1 { font-size: clamp(1.875rem, 3vw, 2.25rem); margin-top: var(--space-2); }
+.hw9-page h2 { display: flex; align-items: baseline; gap: var(--space-3); font-size: 1.625rem; margin-bottom: var(--space-4); }
+.hw9-page h3 { margin-block: var(--space-5) var(--space-2); font-size: 1.125rem; }
+.hw9-page p + p { margin-top: var(--space-3); }
+.hw9-page .homework-header { max-width: 70rem; margin-inline: auto; padding-block: var(--space-5); border-bottom: var(--border); }
+.hw9-page .homework-header > p { margin-top: var(--space-3); max-width: var(--reading-width); }
+.hw9-page .back-link { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; padding: var(--space-2) var(--space-3); margin-bottom: var(--space-4); border: var(--border); border-radius: var(--radius-small); font-size: 0.9375rem; line-height: 1.4; text-decoration: none; }
+.hw9-page .back-link:hover { border-color: var(--color-accent); background: var(--color-accent-soft); }
+.hw9-page .homework-layout { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: var(--space-6); max-width: 70rem; margin-inline: auto; padding-block: var(--space-6); }
+.hw9-page .contents-nav { align-self: start; position: sticky; top: var(--space-6); max-height: calc(100svh - 4rem); overflow-y: auto; padding: var(--space-2); border-right: var(--border); }
+.hw9-page .eyebrow { font-size: 0.78125rem; letter-spacing: 0.08em; }
+.hw9-page .contents-nav ol { margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.hw9-page .contents-nav a { display: block; padding: var(--space-3) 0; font-size: var(--text-small); line-height: 1.5; text-decoration: none; border-bottom: var(--border); }
+.hw9-page .contents-nav a:hover { text-decoration: underline; }
+.hw9-page .contents-nav .references-link { font-size: 0.875rem; color: var(--color-muted); }
+.hw9-page .homework-article { min-width: 0; max-width: 56rem; }
+.hw9-page .homework-article :is(section, .experiment, details) > p { max-width: var(--reading-width); }
+.hw9-page .section-number { flex-shrink: 0; color: var(--color-accent); font-size: 0.90625rem; }
+.hw9-page .homework-article > section { margin-bottom: var(--space-6); padding-bottom: var(--space-6); border-bottom: var(--border); scroll-margin-top: var(--space-5); }
+.hw9-page code { overflow-wrap: anywhere; }
+.hw9-page .table-wrapper { max-width: 100%; overflow-x: auto; margin-top: var(--space-3); }
+.hw9-page table { width: 100%; border-collapse: collapse; font-size: 0.96875rem; line-height: 1.5; }
+.hw9-page caption { text-align: left; padding-bottom: var(--space-2); font-size: 0.90625rem; }
+.hw9-page :is(th, td) { padding: var(--space-3); border-bottom: var(--border); text-align: left; vertical-align: top; }
+.hw9-page th { font-weight: 600; }
+.hw9-page thead { background: var(--color-surface); }
+.hw9-page .table-wrapper + p { margin-top: var(--space-4); }
+.hw9-page .experiment { padding: var(--space-5); border: var(--border); border-radius: var(--radius-large); background: var(--color-raised); margin-block: var(--space-4); }
+.hw9-page label { display: block; margin-block: var(--space-4) var(--space-2); font-size: var(--text-small); font-weight: 600; }
+.hw9-page .field-help { margin-top: var(--space-2); color: var(--color-muted); font-size: 0.875rem; }
+.hw9-page details { margin-top: var(--space-5); padding: var(--space-3) var(--space-4); border: var(--border); border-radius: var(--radius-small); }
+.hw9-page summary { cursor: pointer; color: var(--color-accent); font-size: var(--text-small); }
+.hw9-page details > p { margin-top: var(--space-3); }
+.hw9-page .source-figure { margin: var(--space-4) 0 0; }
+.hw9-page figcaption { margin-bottom: var(--space-2); font-size: 0.90625rem; }
+.hw9-page pre { font-size: 0.90625rem; padding: var(--space-4); line-height: 1.55; }
+.hw9-page pre code { font-size: inherit; overflow-wrap: normal; }
+.hw9-page .source-toolbar { padding: var(--space-3) var(--space-4); }
+.hw9-page :is(.source-status, .copy-button) { font-size: 0.875rem; }
+.hw9-page .source-link { font-size: var(--text-small); }
+.hw9-page .references { padding-left: var(--space-5); font-size: var(--text-small); }
+.hw9-page .references li + li { margin-top: var(--space-2); }
+.hw9-page .references a { overflow-wrap: anywhere; }
+.hw9-page [role="status"] { margin-top: var(--space-3); font-size: var(--text-small); }
+.hw9-page [data-state="error"] { color: var(--color-error, #b33a32); }
+
+.hw9-landing .back-link { display: inline-block; margin-bottom: var(--space-5); }
+.hw9-landing .landing-intro { color: var(--color-muted); margin-bottom: var(--space-5); }
+.hw9-landing .supplement-card { padding-block: var(--space-3); }
+.hw9-landing .supplement-card h3 { font-size: 1.125rem; }
+.hw9-page .exercise-links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin-top: var(--space-3); font-size: var(--text-small); }
+.hw9-page .equation { margin-block: var(--space-3); padding: var(--space-3) var(--space-4); border-left: 2px solid var(--color-accent); background: var(--color-surface); overflow-wrap: anywhere; }
+.hw9-page .control-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
+.hw9-page :is(input:not([type="checkbox"]), select, textarea) { width: 100%; min-width: 0; min-height: 2.75rem; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-muted); border-radius: var(--radius-small); color: var(--color-text); background: var(--color-background); font: inherit; }
+.hw9-page textarea { display: block; resize: vertical; font-family: var(--font-code); }
+.hw9-page input[type="checkbox"] { accent-color: var(--color-accent); }
+.hw9-page form button { margin-top: var(--space-4); }
+.hw9-page .mode-control { max-width: 29rem; }
+.hw9-page .numeric-table { font-variant-numeric: tabular-nums; }
+.hw9-page :is(th, td) { min-width: 5rem; overflow-wrap: anywhere; }
+.hw9-page .chart-figure { margin: var(--space-4) 0; min-width: 0; }
+.hw9-page .plot svg { display: block; width: 100%; max-width: 35rem; height: auto; }
+.hw9-page .chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.hw9-page .plot text { fill: var(--color-muted); font: 14px var(--font-body); }
+.hw9-page .grid-line { stroke: var(--color-border); }
+.hw9-page :is(.trajectory, .empirical-line, .reference-line, .residual-line) { fill: none; vector-effect: non-scaling-stroke; }
+.hw9-page :is(.trajectory, .empirical-line) { stroke: var(--color-accent); stroke-width: 2; }
+.hw9-page .path-2 { stroke: var(--color-text); stroke-dasharray: 6 4; }
+.hw9-page .path-3 { stroke: var(--color-muted); stroke-dasharray: 2 3; }
+.hw9-page .reference-line { stroke: var(--color-text); stroke-width: 1.8; stroke-dasharray: 5 4; }
+.hw9-page .residual-line { stroke: var(--color-focus); stroke-width: 1.3; }
+.hw9-page :is(.observation, .histogram-bar) { fill: var(--color-accent); }
+.hw9-page .histogram-bar { fill-opacity: 0.57; stroke: var(--color-background); stroke-width: 1; }
+.hw9-page [hidden] { display: none; }
+@media (max-width: 70rem) { .hw9-page .chart-grid { grid-template-columns: 1fr; gap: 0; } }
+@media (max-width: 56rem) {
+  .hw9-page .homework-layout { grid-template-columns: 1fr; gap: var(--space-5); }
+  .hw9-page .contents-nav { position: static; max-height: none; overflow: visible; padding: 0; border-right: 0; }
+  .hw9-page .contents-nav ol { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+}
+@media (max-width: 40rem) {
+  .hw9-page h2 { font-size: 1.5rem; }
+  .hw9-page .experiment { padding: var(--space-4); }
+  .hw9-page .control-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hw9-page :is(th, td) { padding: var(--space-2); }
+  .hw9-page .plot text { font-size: 16px; }
+}
+@media print {
+  .hw9-page .homework-layout { display: block; }
+  .hw9-page .contents-nav { display: none; }
+}

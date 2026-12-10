@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Homework 9, Exercise 2. I fit two directional parabolas and isolate the part of R² contributed by the quadratic predictor.">
+    <meta name="color-scheme" content="light dark">
+    <title>Homework 9 · Exercise 2 · Quadratic Regression · Statistics Lab</title>
+    <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../style.css">
+    <script type="module" src="../../assets/js/site.js"></script>
+    <script type="module" src="./js/app.js"></script>
+  </head>
+  <body id="top" class="hw9-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header"><div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Statistics Lab home"><span class="brand-mark" aria-hidden="true">Σ</span><span>Statistics Lab<span class="brand-context">MSc in Cybersecurity</span></span></a>
+    </div></header>
+    <main id="main" tabindex="-1" class="container hw9-report">
+      <header class="homework-header">
+        <a class="back-link" href="../"><span aria-hidden="true">←</span> Homework 9</a>
+        <p class="eyebrow">Homework 9 · Exercise 2</p>
+        <h1>Quadratic Regression</h1>
+        <p>I fit two directional parabolas and isolate the part of R² contributed by the quadratic predictor.</p>
+        <nav class="exercise-links" aria-label="Other Homework 9 exercises"><a href="../exercise-1/">Exercise 1 · Poisson Process</a><a href="../supplement-1b/">Supplement 1.B</a></nav>
+      </header>
+      <div class="homework-layout">
+        <nav class="contents-nav" aria-label="Page contents">
+          <p class="eyebrow">On this page</p>
+          <ol><li><a href="#least-squares">01 · Least squares</a></li><li><a href="#coefficient">02 · R² and correlation</a></li><li><a href="#analysis">03 · Numerical analysis</a></li><li><a href="#interpretation">04 · Interpretation</a></li><li><a class="references-link" href="#references">References</a></li></ol>
+        </nav>
+        <article class="homework-article" aria-label="Exercise 2 report">
+          <section id="least-squares" aria-labelledby="least-squares-title">
+            <h2 id="least-squares-title"><span class="section-number" aria-hidden="true">01</span> Quadratic regression and least squares</h2>
+            <p><a href="../../homework-8/">Homework 8</a> fits ŷ = a+bx and gives R²<sub>linear</sub> = r(X,Y)² when both variables vary. I extend the fit to ŷ = a+bx+cx². The function can curve with x, while the unknown coefficients still enter linearly. The design has columns 1, x and x². Setting c = 0 recovers the line.</p>
+            <p>Write eᵢ = yᵢ−a−bxᵢ−cxᵢ² and minimize Q(a,b,c) = Σᵢeᵢ². The partial derivatives are −2Σᵢeᵢ, −2Σᵢxᵢeᵢ and −2Σᵢxᵢ²eᵢ, respectively. Setting them to zero gives the normal equations.</p>
+            <p class="equation"><code>na + bΣxᵢ + cΣxᵢ² = Σyᵢ<br>aΣxᵢ + bΣxᵢ² + cΣxᵢ³ = Σxᵢyᵢ<br>aΣxᵢ² + bΣxᵢ³ + cΣxᵢ⁴ = Σxᵢ²yᵢ</code></p>
+            <p>With rows Dᵢ = (1,xᵢ,xᵢ²) and θ = (a,b,c)ᵀ, this is DᵀDθ = Dᵀy. The Hessian of Q is H = 2DᵀD, so vᵀHv = 2‖Dv‖² ≥ 0. A least-squares fitted vector exists as the orthogonal projection onto the column space. The Hessian is positive definite and the coefficients are unique when the design has at least three distinct predictor values. A polynomial of degree at most two that vanishes at three distinct values must have all coefficients zero. With fewer distinct values, the fitted vector remains unique and the three coefficients are not separately identifiable.</p>
+            <p>For X on Y I exchange response and predictor and minimize Σᵢ(xᵢ−d−eyᵢ−fyᵢ²)². The reverse curve is (d+ey+fy²,y) on X–Y axes. It can turn sideways. The two fits solve separate projection problems, and their coefficients have no general geometric-mean identity for Pearson r.</p>
+          </section>
+          <section id="coefficient" aria-labelledby="coefficient-title">
+            <h2 id="coefficient-title"><span class="section-number" aria-hidden="true">02</span> R² and Pearson correlation</h2>
+            <h3>Decomposing the response variation</h3>
+            <p>Define SST = Σᵢ(yᵢ−ȳ)², SSE = Σᵢeᵢ² and SSR = Σᵢ(ŷᵢ−ȳ)². The normal equations make e orthogonal to the design columns, and therefore to ŷ−ȳ1. Expanding ‖(ŷ−ȳ1)+e‖² gives SST = SSR+SSE. For a varying response, the in-sample OLS fit with an intercept satisfies</p>
+            <p class="equation"><code>R² = 1−SSE/SST = SSR/SST ∈ [0,1].</code></p>
+            <p>R² is the share of observed response variation explained by the fitted model. The same derivation works with X as the response. A constant response has SST = 0, so R² is undefined. The bound is specific to the stated in-sample fit with an intercept.</p>
+            <h3>When does quadratic R² equal Pearson r²?</h3>
+            <p>The line belongs to the quadratic model, so SSE<sub>quadratic</sub> ≤ SSE<sub>linear</sub> on the same observations. They share the same SST, giving R²<sub>quadratic</sub> ≥ R²<sub>linear</sub> = r(X,Y)² when X and Y both vary. To find the exact increment, let u = x−x̄1, v = y−ȳ1, and w be the centered vector of squared predictors. Remove the projection of w onto u.</p>
+            <p class="equation"><code>q = w − [(u⋅w)/(u⋅u)]u. Then u⋅q = 0.<br>v̂ = [(v⋅u)/(u⋅u)]u + [(v⋅q)/(q⋅q)]q.</code></p>
+            <p>With full rank, q⋅q &gt; 0 and the second equation projects v onto two orthogonal directions. Squaring the norm and dividing by v⋅v gives</p>
+            <p class="equation"><code>R²<sub>quadratic</sub> = r(X,Y)² + (v⋅q)² / [(q⋅q)(v⋅v)].</code></p>
+            <p>Equality holds exactly when v⋅q = 0. In the full-rank model this is equivalent to c = 0 and to the linear residual being orthogonal to x². The line can still have residual error. A nonzero v⋅q gives a strict increase. With two distinct predictor values, x² lies in the span of 1 and x, so both models have the same fitted space and the quotient with q⋅q = 0 does not apply.</p>
+            <h3>Correlation with the fitted response</h3>
+            <p>Since y = ŷ+e and e is orthogonal to the centered fitted vector, Cov(Y,Ŷ) = Var(Ŷ) over the observations. With positive response and fitted variances,</p>
+            <p class="equation"><code>Corr(Y,Ŷ)² = Var(Ŷ)/Var(Y) = SSR/SST = R².</code></p>
+            <p>The same denominator is used throughout and cancels. This identity concerns the observed response and its fits, so it applies to quadratic OLS with an intercept. Corr(X,Y) uses the original pair of variables. A constant fit makes Corr(Y,Ŷ) undefined even when R² is zero. The two quadratic directions can have different R² values.</p>
+          </section>
+          <section id="analysis" aria-labelledby="analysis-title">
+            <h2 id="analysis-title"><span class="section-number" aria-hidden="true">03</span> Interactive numerical analysis</h2>
+            <h3>Worked synthetic dataset</h3>
+            <p>X = (−2,−1,0,1,2) is a centered workload index and Y = (6,1,3,7,8) is a hypothetical system response. Their means are 0 and 5. The vectors u = X and q = (2,−1,−2,−1,2) are orthogonal, with squared norms 10 and 14. For v = (1,−4,−2,2,3), the dot products u⋅v and q⋅v are 10 and 14, and SST = v⋅v = 34. Thus the line is 5+x and the parabola is 3+x+x².</p>
+            <p>The quadratic residuals (1,−2,0,2,−1) give SSE = 10. The line has SSE = 24. Pearson r = 10/√340, so r² = 5/17. The parabola adds 7/17 and reaches R² = 12/17. The calculator also fits the reverse direction from the same five pairs.</p>
+            <form id="regression-form" class="experiment">
+              <div><label for="dataset">Dataset</label>
+                <select id="dataset">
+                  <option value="worked">Worked synthetic dataset</option>
+                  <option value="quadratic">Perfect quadratic · r = 0</option>
+                  <option value="linear">Perfect linear relationship</option>
+                  <option value="equality">Equal R² with residual error</option>
+                  <option value="custom">Custom CSV</option>
+                </select>
+              </div>
+              <label for="csv">Paired data (X,Y)</label>
+              <textarea id="csv" rows="7" maxlength="80000" spellcheck="false" aria-describedby="csv-help"></textarea>
+              <p class="field-help" id="csv-help">2–1,000 pairs, up to 80,000 characters, with optional X,Y header. Decimals, scientific notation and repeated observations are supported. Nonzero magnitudes must be from 10⁻¹² through 10¹⁵.</p>
+              <button type="submit" id="analyze" disabled>Analyze pairs</button>
+              <p id="regression-status" role="status">JavaScript is required to fit the models.</p>
+            </form>
+            <div id="regression-results" hidden>
+              <div class="mode-control"><label for="direction">Regression direction</label><select id="direction"><option value="y-on-x">Y on X</option><option value="x-on-y">X on Y</option></select></div>
+              <label class="checkbox" for="residuals"><input type="checkbox" id="residuals"> Show fitted residuals</label>
+              <p class="equation"><strong>Linear</strong> <code id="linear-equation"></code><br><strong>Quadratic</strong> <code id="quadratic-equation"></code></p>
+              <p id="rank-description"></p>
+              <p id="fit-interpretation"></p>
+              <figure class="chart-figure">
+                <figcaption>Observed pairs and fits on the X–Y axes</figcaption>
+                <div id="regression-plot" class="plot"></div>
+              </figure>
+              <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="moment-caption">
+                <table class="numeric-table">
+                  <caption id="moment-caption">Sample moments and Pearson correlation</caption>
+                  <thead><tr><th scope="col">Measure</th><th scope="col">Value</th></tr></thead>
+                  <tbody id="moment-rows"></tbody>
+                </table>
+              </div>
+              <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="coefficient-caption">
+                <table class="numeric-table">
+                  <caption id="coefficient-caption">Coefficients in the original coordinates</caption>
+                  <thead><tr><th scope="col">Measure</th><th scope="col">Y on X</th><th scope="col">X on Y</th></tr></thead>
+                  <tbody id="coefficient-rows"></tbody>
+                </table>
+              </div>
+              <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="fit-caption">
+                <table class="numeric-table">
+                  <caption id="fit-caption">Sums of squares and model fit</caption>
+                  <thead><tr><th scope="col">Measure</th><th scope="col">Y on X · linear</th><th scope="col">Y on X · quadratic</th><th scope="col">X on Y · linear</th><th scope="col">X on Y · quadratic</th></tr></thead>
+                  <tbody id="fit-rows"></tbody>
+                </table>
+              </div>
+              <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="improvement-caption">
+                <table class="numeric-table">
+                  <caption id="improvement-caption">Increase in explained fraction</caption>
+                  <thead><tr><th scope="col">Measure</th><th scope="col">Y on X</th><th scope="col">X on Y</th></tr></thead>
+                  <tbody id="improvement-rows"></tbody>
+                </table>
+              </div>
+              <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="identity-caption">
+                <table class="numeric-table">
+                  <caption id="identity-caption">Identity checks for the selected direction</caption>
+                  <thead><tr><th scope="col">Check</th><th scope="col">Value</th></tr></thead>
+                  <tbody id="identity-rows"></tbody>
+                </table>
+              </div>
+              <p class="field-help" id="identity-note"></p>
+            </div>
+            <p>The diagnostic tolerance is 256ε√n, with ε the gap between 1 and the next binary64 number. Orthogonality discrepancies are scaled by the product of the centered response norm and the corresponding design-column norm. The decomposition error is divided by SST. All these discrepancies are reported from separate calculations.</p>
+            <details>
+              <summary>View Householder least-squares solve</summary>
+              <figure class="source-figure">
+                <figcaption id="householder-caption">Householder least-squares solve · executed source</figcaption>
+                <div class="source-viewer" data-source="./js/least-squares.js" data-region="householder">
+                  <div class="source-toolbar"><strong>Householder least-squares solve</strong><button class="copy-button" type="button" data-copy-source disabled aria-label="Copy Householder least-squares solve">Copy code</button></div>
+                  <pre tabindex="0" aria-labelledby="householder-caption"><code data-source-code>Source preview requires JavaScript.</code></pre>
+                  <p class="source-status" role="status" data-source-status>The excerpt will load from its source file.</p>
+                </div>
+              </figure>
+              <a class="source-link" href="./js/least-squares.js">Complete source file</a>
+            </details>
+            <details>
+              <summary>View orthogonal quadratic contribution</summary>
+              <figure class="source-figure">
+                <figcaption id="projection-identity-caption">orthogonal quadratic contribution · executed source</figcaption>
+                <div class="source-viewer" data-source="./js/regression.js" data-region="projection-identity">
+                  <div class="source-toolbar"><strong>orthogonal quadratic contribution</strong><button class="copy-button" type="button" data-copy-source disabled aria-label="Copy orthogonal quadratic contribution">Copy code</button></div>
+                  <pre tabindex="0" aria-labelledby="projection-identity-caption"><code data-source-code>Source preview requires JavaScript.</code></pre>
+                  <p class="source-status" role="status" data-source-status>The excerpt will load from its source file.</p>
+                </div>
+              </figure>
+              <a class="source-link" href="./js/regression.js">Complete source file</a>
+            </details>
+          </section>
+          <section id="interpretation" aria-labelledby="interpretation-title">
+            <h2 id="interpretation-title"><span class="section-number" aria-hidden="true">04</span> Interpretation and limitations</h2>
+            <p>The perfect quadratic preset Y = X² on symmetric X has r = 0 and forward quadratic R² = 1. For the reverse fit, the conditional sample averages of X at each observed Y are zero, so the fitted X is constant and reverse R² = 0. The perfect linear preset reaches R² = 1 with quadratic coefficient zero. In the equality preset Y = 5+X+e with e = (1,−2,0,2,−1), the residual is orthogonal to 1, X and X². Both forward fits have R² = 1/2 despite nonzero residual error.</p>
+            <p>I center both variables using the separate anchor and mean offset, then scale the predictor by its maximum absolute centered deviation. I fit the centered response on 1, z and z² by Householder QR and back substitution. The transformation preserves both model spaces, including under negative rescaling. A diagonal of R at or below √ε√n in this normalized design flags numerical rank loss. The retained linear fit stays available when the quadratic is unresolved.</p>
+            <p>In the normalized equation the response anchor and offset are added back after evaluation. Converting to the original coordinates can magnify coefficient cancellation. The calculator checks conventional predictions against normalized predictions at the observations, relative to response spread. It marks limited coefficients and displays the round-trip normalized equation when needed. Binary64 still limits accuracy for extreme scales and nearly dependent design columns.</p>
+            <p>A constant predictor identifies the response mean at that value. Two distinct predictor values give an equivalent line. Three observations with distinct predictors can be interpolated exactly. Extra curvature can capture signal or noise, so a rise in in-sample R² alone gives no evidence that predictions on new data will improve.</p>
+          </section>
+          <section id="references" aria-labelledby="references-title">
+            <h2 id="references-title">References</h2>
+            <ul class="references">
+              <li>Penn State STAT 501, <a href="https://online.stat.psu.edu/stat501/Lesson09">§9.7 Polynomial Regression</a>. Linearity in the coefficients and polynomial predictors.</li>
+              <li>NIST/SEMATECH Engineering Statistics Handbook, <a href="https://www.itl.nist.gov/div898/handbook/pmd/section1/pmd141.htm">§4.1.4.1 Linear Least Squares Regression</a>. Least squares and the scope of linear-in-parameter models.</li>
+            </ul>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="container footer-inner"><p>Statistics · MSc in Cybersecurity</p><a href="#top">Back to top ↑</a></div></footer>
+  </body>
+</html>

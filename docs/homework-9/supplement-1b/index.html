@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Homework 9, Supplement 1.B. Two inequalities for finite vectors and their application to the normalization of Pearson correlation.">
+    <meta name="color-scheme" content="light dark">
+    <title>Homework 9 · Supplement 1.B · Cauchy–Schwarz and Hölder · Statistics Lab</title>
+    <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../style.css">
+    <script type="module" src="../../assets/js/site.js"></script>
+  </head>
+  <body id="top" class="hw9-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header"><div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Statistics Lab home"><span class="brand-mark" aria-hidden="true">Σ</span><span>Statistics Lab<span class="brand-context">MSc in Cybersecurity</span></span></a>
+    </div></header>
+    <main id="main" tabindex="-1" class="container hw9-report">
+      <header class="homework-header">
+        <a class="back-link" href="../"><span aria-hidden="true">←</span> Homework 9</a>
+        <p class="eyebrow">Homework 9 · Supplement 1.B</p>
+        <h1>Cauchy–Schwarz and Hölder</h1>
+        <p>Two inequalities for finite vectors and their application to the normalization of Pearson correlation.</p>
+        <nav class="exercise-links" aria-label="Other Homework 9 exercises"><a href="../exercise-1/">Exercise 1 · Poisson Process</a><a href="../exercise-2/">Exercise 2 · Quadratic Regression</a></nav>
+      </header>
+      <div class="homework-layout">
+        <nav class="contents-nav" aria-label="Page contents">
+          <p class="eyebrow">On this page</p>
+          <ol><li><a href="#inequality">01 · Cauchy–Schwarz</a></li><li><a href="#equality">02 · Equality</a></li><li><a href="#correlation">03 · Pearson correlation</a></li><li><a href="#holder">04 · Hölder</a></li><li><a class="references-link" href="#references">References</a></li></ol>
+        </nav>
+        <article class="homework-article" aria-label="Supplement 1.B report">
+          <section id="inequality" aria-labelledby="inequality-title">
+            <h2 id="inequality-title"><span class="section-number" aria-hidden="true">01</span> Cauchy–Schwarz inequality</h2>
+            <p>For x,y ∈ ℝⁿ, define x⋅y = Σᵢxᵢyᵢ and ‖x‖₂ = √(Σᵢxᵢ²). Then |x⋅y| ≤ ‖x‖₂‖y‖₂. If either vector is zero both sides vanish. Otherwise expand the nonnegative squared norm ‖x−ty‖₂², for t ∈ ℝ.</p>
+            <p class="equation"><code>0 ≤ ‖x−ty‖₂² = ‖x‖₂² − 2t(x⋅y) + t²‖y‖₂².<br>At t = (x⋅y)/‖y‖₂², this becomes 0 ≤ ‖x‖₂² − (x⋅y)²/‖y‖₂².</code></p>
+            <p>Multiplying by the positive denominator gives (x⋅y)² ≤ ‖x‖₂²‖y‖₂². Taking nonnegative square roots gives the claimed inequality.</p>
+          </section>
+          <section id="equality" aria-labelledby="equality-title">
+            <h2 id="equality-title"><span class="section-number" aria-hidden="true">02</span> Equality and geometric interpretation</h2>
+            <p>For nonzero vectors, equality holds precisely when the chosen t makes ‖x−ty‖₂² = 0, so x = ty. Conversely a scalar multiple satisfies equality. Including the zero-vector cases, equality is equivalent to linear dependence.</p>
+            <p>The chosen ty is the projection onto the line through y. Equality means the perpendicular component vanishes. The inequality ensures that (x⋅y)/(‖x‖₂‖y‖₂) lies in [−1,1], so its arccosine defines the angle θ ∈ [0,π]. Parallel vectors give θ = 0 and opposite vectors give θ = π.</p>
+          </section>
+          <section id="correlation" aria-labelledby="correlation-title">
+            <h2 id="correlation-title"><span class="section-number" aria-hidden="true">03</span> Application to Pearson correlation</h2>
+            <p>For paired observations let u = (xᵢ−x̄)ᵢ and v = (yᵢ−ȳ)ᵢ. If both are nonzero, Pearson’s coefficient is r = (u⋅v)/(‖u‖₂‖v‖₂). Cauchy–Schwarz bounds the absolute numerator by the positive denominator, giving −1 ≤ r ≤ 1.</p>
+            <p>Equality |r| = 1 holds precisely when v = bu for a nonzero b. Then yᵢ = ȳ+b(xᵢ−x̄) at every observation, and the sign of b determines the sign of r. A constant variable has a zero centered vector, leaving r undefined. Applying the same argument to the expectation inner product for square-integrable centered random variables gives |Cov(X,Y)| ≤ σ<sub>X</sub>σ<sub>Y</sub>.</p>
+          </section>
+          <section id="holder" aria-labelledby="holder-title">
+            <h2 id="holder-title"><span class="section-number" aria-hidden="true">04</span> Hölder’s generalization</h2>
+            <p>Take p &gt; 1 and q satisfying 1/p + 1/q = 1. Write ‖x‖<sub>p</sub> = (Σᵢ|xᵢ|<sup>p</sup>)<sup>1/p</sup> and define ‖y‖<sub>q</sub> analogously. Young’s inequality gives ab ≤ a<sup>p</sup>/p + b<sup>q</sup>/q for a,b ≥ 0. For b = 0 this is immediate, with equality at a = 0. For b &gt; 0, the derivative of g(a) = a<sup>p</sup>/p−ab+b<sup>q</sup>/q is a<sup>p−1</sup>−b. It changes from negative to positive at a = b<sup>q−1</sup>. There a<sup>p</sup> = ab = b<sup>q</sup>, so g(a) = b<sup>q</sup>(1/p+1/q−1) = 0. This proves Young’s inequality and its equality condition a<sup>p</sup> = b<sup>q</sup>.</p>
+            <p>If either norm vanishes, Hölder’s inequality is immediate. Otherwise take aᵢ = |xᵢ|/‖x‖<sub>p</sub> and bᵢ = |yᵢ|/‖y‖<sub>q</sub>. The sums of aᵢ<sup>p</sup> and bᵢ<sup>q</sup> both equal 1. Applying Young’s inequality termwise gives Σᵢaᵢbᵢ ≤ 1/p + 1/q = 1. Multiplying by the original norms gives</p>
+            <p class="equation"><code>Σᵢ|xᵢyᵢ| ≤ ‖x‖<sub>p</sub>‖y‖<sub>q</sub>.</code></p>
+            <p>For both norms nonzero, equality requires equality in each Young inequality. Equivalently, |xᵢ|<sup>p</sup>/‖x‖<sub>p</sub><sup>p</sup> = |yᵢ|<sup>q</sup>/‖y‖<sub>q</sub><sup>q</sup> for every i. With p = q = 2, the triangle inequality gives |Σᵢxᵢyᵢ| ≤ Σᵢ|xᵢyᵢ| ≤ ‖x‖₂‖y‖₂ and recovers Cauchy–Schwarz.</p>
+          </section>
+          <section id="references" aria-labelledby="references-title">
+            <h2 id="references-title">References</h2>
+            <ul class="references">
+              <li>UCLA Mathematics 131AH, <a href="https://www.math.ucla.edu/~rchu/131AH.pdf#page=8">Lecture notes on Hölder’s inequality</a>. Conjugate exponents and the p = q = 2 case.</li>
+            </ul>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="container footer-inner"><p>Statistics · MSc in Cybersecurity</p><a href="#top">Back to top ↑</a></div></footer>
+  </body>
+</html>

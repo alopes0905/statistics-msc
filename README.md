@@ -150,6 +150,18 @@ CSV accepts 2–1,000 pairs, up to 80,000 characters, with optional X,Y header. 
 
 Intended submission URL after publication: `https://alopes0905.github.io/statistics-msc/homework-8/`.
 
+## Homework 9 — Poisson processes, quadratic regression and inequalities
+
+Exercise 1 derives the homogeneous Poisson count law and the iid Exponential(λ) waits from the ordered arrival density. Differentiating the Poisson tail gives the Gamma/Erlang law for the kth arrival. A worker generates 20 waits per trajectory by seeded inverse transform and extracts one Wₖ and one Tₖ per path. The default uses λ = 2, M = 5,000, k = 5 and seed 2026. Normalized histograms, empirical CDFs, means, sample variances and a descriptive Kolmogorov–Smirnov distance use the full samples. The Erlang density uses logs and its CDF uses positive Poisson tail sums with a common reference mass for stability.
+
+Exercise 2 derives all three normal equations and fits the two directions separately using anchored moments, normalized predictors and Householder QR. It verifies SST = SSR + SSE, the increase over linear R², and R² = Corr(response, fitted response)² where defined. In the full-rank model, quadratic R² equals Pearson r² exactly when the response is orthogonal to the part of the quadratic predictor outside the linear model. The same CSV limits as Homework 8 apply. The report distinguishes constant and redundant predictors from numerical rank loss and displays normalized equations when conventional coefficients are unreliable.
+
+Supplement 1.B proves Cauchy–Schwarz with its equality case, bounds Pearson’s r and proves Hölder’s inequality via Young’s inequality.
+
+`npm run check` passes. All 323 tests pass on Node.js 22 and 24, including 23 Homework 9 tests. Chrome passed 50 local layout checks covering the homepage and all four Homework 9 pages at 320/390/768/1440 px, native 200% zoom and both themes, plus keyboard navigation, worker cancellation and repeatability, regression edge cases and executed-source excerpts.
+
+Intended submission URL after publication: `https://alopes0905.github.io/statistics-msc/homework-9/`.
+
 ## Academic constraints
 
 - Use modern standard JavaScript with ES modules; modules are strict by specification. Prefer `const`, use `let` when needed, and never use `var`.
