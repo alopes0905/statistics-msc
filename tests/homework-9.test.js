@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { scanHTML, resolveLocalReference } from '../tools/check.js';
 import { extractCodeRegion } from '../docs/assets/js/code-viewer.js';
 import { exponentialPDF, exponentialCDF, erlangPDF, erlangCDF, theoreticalMoments } from '../docs/homework-9/exercise-1/js/distributions.js';
-import { compareSample, DEFAULTS, empiricalCDF, histogram, runSimulation, simulate } from '../docs/homework-9/exercise-1/js/simulation.js';
+import { blockTrajectory, compareSample, DEFAULTS, empiricalCDF, histogram, runComparison, runSimulation, samplePoissonOne, simulate, simulateBlocks } from '../docs/homework-9/exercise-1/js/simulation.js';
 import { distributionChart, trajectoryChart } from '../docs/homework-9/exercise-1/js/charts.js';
 import { PRESETS, parsePairedCSV } from '../docs/homework-9/exercise-2/js/dataset.js';
 import { analyzeRegression, fittedDeviation, predict } from '../docs/homework-9/exercise-2/js/regression.js';
@@ -153,6 +153,136 @@ test('HW9 maximum supported run remains finite and returns all selected observat
       assert.ok(summary.distance >= 0 && summary.distance <= 1);
       const integral = summary.histogram.densities.reduce((a, b) => a + b, 0) * summary.histogram.width;
       close(integral, 1);
+    }
+  }
+});
+
+function fixtureUniform(seed) {
+  let state = BigInt(seed);
+  return () => {
+    state = state * 16807n % 2147483647n;
+    return Number(state) / 2147483647;
+  };
+}
+
+test('HW9 Poisson(1) product sampling handles threshold and draw endpoints', () => {
+  assert.equal(samplePoissonOne(() => 0.2), 0);
+  assert.equal(samplePoissonOne(() => Math.exp(-1)), 0);
+  assert.equal(samplePoissonOne(() => 0.5), 1);
+  const draws = [1 - Number.EPSILON, 0.2];
+  assert.equal(samplePoissonOne(() => draws.shift()), 1);
+  for (const invalid of [0, 1, NaN, Infinity, -0.5]) {
+    assert.throws(() => samplePoissonOne(() => invalid), /strictly between/);
+  }
+});
+
+test('HW9 Poisson(1) sampler reproduces integer draws, moments and leading masses', () => {
+  const n = 100000;
+  const uniform = fixtureUniform(2026);
+  const sample = Array.from({ length: n }, () => samplePoissonOne(uniform));
+  const alternate = fixtureUniform(137);
+  const repeat = fixtureUniform(2026);
+  assert.deepEqual(sample.slice(0, 128), Array.from({ length: 128 }, () => samplePoissonOne(repeat)));
+  assert.notDeepEqual(sample.slice(0, 128), Array.from({ length: 128 }, () => samplePoissonOne(alternate)));
+  assert.ok(sample.every(count => Number.isInteger(count) && count >= 0));
+  const mean = sample.reduce((sum, count) => sum + count, 0) / n;
+  const variance = sample.reduce((sum, count) => sum + (count - mean) ** 2, 0) / (n - 1);
+  close(mean, 1, 4 / Math.sqrt(n));
+  close(variance, 1, 4 * Math.sqrt((4 - (n - 3) / (n - 1)) / n));
+  for (const [k, probability] of [[0, Math.exp(-1)], [1, Math.exp(-1)], [2, Math.exp(-1) / 2]]) {
+    const proportion = sample.filter(value => value === k).length / n;
+    close(proportion, probability, 4 * Math.sqrt(probability * (1 - probability) / n));
+  }
+});
+
+test('HW9 count blocks skip empty intervals and sort every position before retaining the final prefix', () => {
+  const uniforms = [
+    0.2,                         // Block 0: empty.
+    0.9, 0.9, 0.4, 0.75, 0.25,  // Block 1: count 2, positions presented in descending order.
+    0.9, 0.9, 0.9, 0.4, 0.9, 0.6, 0.1 // Block 2: count 3, keep the last-drawn position first.
+  ];
+  let draws = 0;
+  const { arrivals, waiting } = blockTrajectory(() => uniforms[draws++], 2, 3);
+  assert.equal(draws, uniforms.length);
+  closeArray(arrivals, [0.625, 0.875, 1.05]);
+  closeArray(waiting, [0.625, 0.25, 0.175]);
+  const tied = [0.9, 0.9, 0.4, 0.25, 0.25];
+  assert.throws(() => blockTrajectory(() => tied.shift(), 1, 2), /cannot be distinguished/);
+});
+
+test('HW9 count trajectories use their reserved stream, rate scaling and the selected prefix', () => {
+  const options = { ...DEFAULTS, count: 100, length: 8, index: 4 };
+  const actual = simulateBlocks(options);
+  assert.deepEqual(actual, simulateBlocks(options));
+  assert.notDeepEqual(actual, simulateBlocks({ ...options, seed: 2027 }));
+  assert.notDeepEqual(actual, simulate(options));
+
+  // Verify the starting state by advancing a separate generator the full jump.
+  const reference = fixtureUniform(options.seed);
+  for (let i = 0; i < 10000000; i++) reference();
+  assert.deepEqual(actual.examples[0], blockTrajectory(reference, options.rate, options.length));
+
+  for (const [index, path] of actual.examples.entries()) {
+    assert.equal(path.arrivals.length, 8);
+    assert.equal(path.waiting.length, 8);
+    assert.equal(actual.arrivals[index], path.arrivals[3]);
+    assert.equal(actual.waiting[index], path.waiting[3]);
+    path.arrivals.forEach((time, j) => {
+      assert.ok(time > (path.arrivals[j - 1] ?? 0));
+      close(path.waiting[j], time - (path.arrivals[j - 1] ?? 0), 0);
+    });
+  }
+  const rates = [0.1, 10].map(rate => simulateBlocks({ ...options, rate }));
+  for (const key of ['waiting', 'arrivals']) closeArray(rates[0][key], rates[1][key].map(t => t * 100), 3e-13);
+  const first = simulateBlocks({ ...options, index: 1 });
+  assert.deepEqual(first.waiting, first.arrivals);
+  assert.deepEqual(first.examples, actual.examples);
+});
+
+test('HW9 both simulations enforce the path-length and kth-arrival bounds', () => {
+  for (const simulator of [simulate, simulateBlocks]) {
+    for (const length of [0, 1.5, 21, NaN]) assert.throws(() => simulator({ ...DEFAULTS, length }), /per path/);
+    assert.throws(() => simulator({ ...DEFAULTS, length: 3, index: 4 }), /must be at most K/);
+    assert.throws(() => simulator({ ...DEFAULTS, rate: 0 }), /Rate/);
+    const one = simulator({ ...DEFAULTS, count: 100, length: 1, index: 1 });
+    assert.deepEqual(one.waiting, one.arrivals);
+    assert.equal(one.examples[0].arrivals.length, 1);
+  }
+});
+
+test('HW9 count construction matches the exponential and Erlang moments at the largest supported run', () => {
+  const { exponential, blocks } = runComparison({ ...DEFAULTS, count: 10000, rate: 1.3, index: 20 });
+  for (const [kind, shape] of [['waiting', 1], ['arrivals', 20]]) {
+    const { count, variance, theory, mean, distance, histogram, maximum } = blocks[kind];
+    assert.equal(count, 10000);
+    assert.deepEqual(theory, exponential[kind].theory);
+    assert.equal(maximum, exponential[kind].maximum);
+    assert.equal(histogram.width, exponential[kind].histogram.width);
+    for (const result of [blocks, exponential]) {
+      assert.equal(result[kind].histogram.outside, 0);
+      close(result[kind].histogram.densities.reduce((a, b) => a + b, 0) * histogram.width, 1);
+    }
+    const meanSE = Math.sqrt(theory.variance / count);
+    const varianceSE = theory.variance * Math.sqrt(((3 + 6 / shape) - (count - 3) / (count - 1)) / count);
+    close(mean, theory.mean, 4 * meanSE);
+    close(variance, theory.variance, 4 * varianceSE);
+    assert.ok(distance < Math.sqrt(Math.log(200) / (2 * count)));
+  }
+});
+
+test('HW9 shared chart scales preserve Method A summaries and identical theoretical overlays', () => {
+  const prior = runSimulation(DEFAULTS);
+  const { exponential, blocks } = runComparison(DEFAULTS);
+  for (const kind of ['waiting', 'arrivals']) {
+    for (const field of ['mean', 'variance', 'distance', 'steps']) assert.deepEqual(exponential[kind][field], prior[kind][field]);
+    const densityPeak = Math.max(...exponential[kind].histogram.densities, ...blocks[kind].histogram.densities);
+    for (const mode of ['pdf', 'cdf']) {
+      const a = distributionChart(kind, mode, exponential[kind], DEFAULTS.rate, DEFAULTS.index, { densityPeak, method: 'Method A' });
+      const b = distributionChart(kind, mode, blocks[kind], DEFAULTS.rate, DEFAULTS.index, { densityPeak, method: 'Method B' });
+      const path = /class="reference-line" d="([^"]+)"/;
+      assert.equal(a.match(path)[1], b.match(path)[1]);
+      assert.match(b, /aria-label="[^"]*Method B/);
+      assert.notEqual(a.replaceAll('Method A', 'Method B'), b);
     }
   }
 });
@@ -388,7 +518,7 @@ test('HW9 landing, all three reports, relative routes and executed source region
   const cards = home.filter(tag => tag.attributes.get('class') === 'homework-card');
   assert.equal(cards.filter(tag => tag.attributes.get('href') === './homework-9/').length, 1);
   const landing = await read('docs/homework-9/index.html');
-  for (const [slug, exposed] of [['exercise-1', 3], ['exercise-2', 2], ['supplement-1b', 0]]) {
+  for (const [slug, exposed] of [['exercise-1', 4], ['exercise-2', 2], ['supplement-1b', 0]]) {
     assert.ok(landing.includes(`href="./${slug}/"`));
     const path = `homework-9/${slug}/index.html`;
     assert.equal(resolveLocalReference(`./${slug}/`, 'homework-9/index.html').path, path);

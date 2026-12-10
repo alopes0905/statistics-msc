@@ -1,14 +1,17 @@
 import { linePath, plot, position } from '../../shared/plot.js';
 import { exponentialPDF, exponentialCDF, erlangPDF, erlangCDF } from './distributions.js';
 
-export function trajectoryChart(examples) {
-  const maximum = Math.max(...examples.map(example => example.arrivals.at(-1)));
+export function trajectoryChart(examples, { maximum, method } = {}) {
+  const upper = maximum ?? Math.max(...examples.map(example => example.arrivals.at(-1)));
   const count = examples[0].arrivals.length;
+  const ticks = [];
+  for (let j = 0; j < count; j += Math.ceil(count / 4)) ticks.push(j / count);
+  ticks.push(1);
   return plot({
-    title: 'Three simulated counting processes',
-    description: 'Each jump marks one arrival. Each line ends at its twentieth arrival.',
-    xAxis: { range: [0, maximum], title: 'Time' },
-    yAxis: { range: [0, count], title: 'Arrival count', ticks: [0, 0.25, 0.5, 0.75, 1] },
+    title: method ? `Three simulated counting processes, ${method}` : 'Three simulated counting processes',
+    description: `Each jump marks one arrival. Each line ends when its arrival count reaches ${count}.`,
+    xAxis: { range: [0, upper], title: 'Time' },
+    yAxis: { range: [0, count], title: 'Arrival count', ticks },
     marks: (x, y) => examples.map(({ arrivals }, i) => {
       const steps = arrivals.map((value, j) => `H${position(x(value))}V${position(y(j + 1))}`).join('');
       return `<path class="trajectory path-${i + 1}" d="M${position(x(0))} ${position(y(0))}${steps}"/>`;
@@ -16,7 +19,7 @@ export function trajectoryChart(examples) {
   });
 }
 
-export function distributionChart(kind, mode, summary, rate, index) {
+export function distributionChart(kind, mode, summary, rate, index, { densityPeak = 0, method } = {}) {
   const cumulative = mode === 'cdf';
   const arrival = kind === 'arrivals';
   const theoretical = arrival ? (cumulative ? erlangCDF : erlangPDF) : (cumulative ? exponentialCDF : exponentialPDF);
@@ -25,10 +28,10 @@ export function distributionChart(kind, mode, summary, rate, index) {
     return [t, theoretical(t, rate, index)];
   });
   const { histogram, steps } = summary;
-  const height = cumulative ? 1 : 1.08 * Math.max(...histogram.densities, ...points.map(([, p]) => p));
+  const height = cumulative ? 1 : 1.08 * Math.max(densityPeak, ...histogram.densities, ...points.map(([, p]) => p));
   const title = arrival ? `Arrival time T at index ${index}` : `Waiting time W at index ${index}`;
   return plot({
-    title: `${title}, ${cumulative ? 'cumulative probability' : 'density'}`,
+    title: `${title}, ${cumulative ? 'cumulative probability' : 'density'}${method ? `, ${method}` : ''}`,
     description: cumulative ?
       'The empirical cumulative distribution is a right-continuous step curve. The dashed curve shows the theoretical distribution.' :
       'Bars show the normalized empirical histogram. The dashed curve shows the theoretical density.',

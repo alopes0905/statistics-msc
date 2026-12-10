@@ -22,7 +22,7 @@
         <a class="back-link" href="../"><span aria-hidden="true">←</span> Homework 9</a>
         <p class="eyebrow">Homework 9 · Exercise 1</p>
         <h1>Poisson Process</h1>
-        <p>I derive the laws of arrival and waiting times and compare them with repeated simulations.</p>
+        <p>I derive the laws of arrival and waiting times from the counting process and compare them using two simulations.</p>
         <nav class="exercise-links" aria-label="Other Homework 9 exercises"><a href="../exercise-2/">Exercise 2 · Quadratic Regression</a><a href="../supplement-1b/">Supplement 1.B</a></nav>
       </header>
       <div class="homework-layout">
@@ -33,7 +33,7 @@
         <article class="homework-article" aria-label="Exercise 1 report">
           <section id="process" aria-labelledby="process-title">
             <h2 id="process-title"><span class="section-number" aria-hidden="true">01</span> The Poisson process</h2>
-            <p>Let N(t) count arrivals in (0,t]. A homogeneous Poisson process has a constant rate λ &gt; 0 and starts at N(0) = 0. Its right-continuous counting paths have independent increments over disjoint intervals. Increments are stationary, so the count over (s,s+t] has the Poisson law with parameter λt for every s,t ≥ 0.</p>
+            <p>Let N(t) count arrivals in [0,t]. A homogeneous Poisson process has a constant rate λ &gt; 0 and starts at N(0) = 0. Its right-continuous counting paths have independent increments over disjoint intervals. Increments are stationary, so the count over (s,s+t] has the Poisson law with parameter λt for every s,t ≥ 0.</p>
             <p class="equation"><code>P(N(t)=j) = e<sup>−λt</sup>(λt)<sup>j</sup>/j!, &nbsp; j = 0,1,2,…</code></p>
             <p>Writing μ = λt, the sums for E[N(t)] and E[N(t)(N(t)−1)] shift the Poisson series by one and two indices, giving μ and μ². Hence E[N(t)] = Var(N(t)) = λt. The rate λ is the expected number of arrivals per unit time.</p>
             <p>Set T₀ = 0 and Tₖ = inf{t ≥ 0 | N(t) ≥ k}. Tₖ is the time of the kth arrival measured from the start. Wₖ = Tₖ−Tₖ₋₁ is the interval immediately before it, and Tₖ = Σᵢ₌₁ᵏ Wᵢ. Thus N(t) measures a count and both Tₖ and Wₖ measure time. A hypothetical stream of independent alerts at constant intensity gives a concrete example.</p>
@@ -43,46 +43,70 @@
             <h3>Exponential waiting and memorylessness</h3>
             <p>For t ≥ 0, the first wait exceeds t exactly when the interval is empty. Therefore P(W₁ &gt; t) = P(N(t) = 0) = e<sup>−λt</sup>. Its CDF is 1−e<sup>−λt</sup> and differentiating gives the density λe<sup>−λt</sup>. Both the CDF and density are zero at negative times.</p>
             <p>Integration by parts gives E[W₁] = ∫₀∞ e<sup>−λt</sup> dt = 1/λ and E[W₁²] = 2∫₀∞ te<sup>−λt</sup> dt = 2/λ². Thus Var(W₁) = 1/λ². For s,t ≥ 0, the ratio e<sup>−λ(s+t)</sup>/e<sup>−λs</sup> = e<sup>−λt</sup> gives P(W₁ &gt; s+t | W₁ &gt; s) = P(W₁ &gt; t). Given that the wait has lasted s units, the remaining time has the original exponential law.</p>
-            <h3>Why all the waits are independent and exponential</h3>
-            <p>Start with iid Exponential(λ) waits and form their cumulative sums Tₖ. The strong law gives Tₖ/k → 1/λ almost surely, so finitely many arrivals occur on every bounded interval. The change of variables wᵢ = tᵢ−tᵢ₋₁ has triangular Jacobian with determinant 1. Thus the product density of the first n waits becomes λⁿe<sup>−λtₙ</sup> on 0 &lt; t₁ &lt; ⋯ &lt; tₙ. Requiring exactly n arrivals through T ≥ tₙ also requires the next wait to exceed T−tₙ, multiplying the density by e<sup>−λ(T−tₙ)</sup>.</p>
-            <p>The resulting density is constant, λⁿe<sup>−λT</sup>. The ordered simplex through T has volume Tⁿ/n! by permutation symmetry of the n-dimensional cube. This gives the Poisson probability for n arrivals. The case n = 0 is the first-wait survival probability.</p>
-            <p>For a partition of [0,T] into intervals of lengths Δᵢ with prescribed counts nᵢ, let n = Σᵢnᵢ. The allowed ordered arrivals occupy a product of simplices of volume ∏ᵢ Δᵢ<sup>nᵢ</sup>/nᵢ!. Integrating the same constant density gives</p>
-            <p class="equation"><code>P(all prescribed counts) = ∏ᵢ [e<sup>−λΔᵢ</sup>(λΔᵢ)<sup>nᵢ</sup>/nᵢ!].</code></p>
-            <p>This factors into independent Poisson increments with laws depending only on interval lengths. These increments determine the joint laws of the counts at all fixed times. Counts at rational times determine the arrival times by monotonicity and right continuity. Therefore the arrival and interarrival laws of a homogeneous Poisson process agree with this construction, and all Wₖ are iid Exponential(λ).</p>
+            <h3>Arrival positions conditional on the count</h3>
+            <p>Fix a horizon H &gt; 0. For a partition of (0,H] into intervals of lengths Δᵢ, the counts in those intervals are independent Poisson variables of means λΔᵢ. Given N(H) = m, divide the joint count probability for counts mᵢ summing to m by the Poisson probability of m. The exponentials and powers of λ cancel, giving</p>
+            <p class="equation"><code>P(counts mᵢ | N(H)=m) = m! ∏ᵢ (Δᵢ/H)<sup>mᵢ</sup>/mᵢ!.</code></p>
+            <p>These are the multinomial counts of m independent Uniform(0,H) points. Counts across partitions determine the ordered arrival times, since counts at rational cut points determine the right-continuous counting path. Sorting the independent positions multiplies their joint density by m! on the ordered simplex 0 &lt; t₁ &lt; ⋯ &lt; tₘ &lt; H, giving conditional density m!/Hᵐ. The unsorted draws are iid uniform given the count. The ordered arrivals have the dependent order-statistic law.</p>
+            <h3>Joint arrival density and independence of the waits</h3>
+            <p>Take any 0 &lt; t₁ &lt; ⋯ &lt; tₙ &lt; H. Given m ≥ n arrivals by H, integrate out the last m−n positions. Their ordered region has volume (H−tₙ)<sup>m−n</sup>/(m−n)!. Multiplying the resulting density by P(N(H)=m) and summing over m ≥ n gives the joint density of the first n arrivals on this region.</p>
+            <p class="equation"><code>f<sub>T₁,…,Tₙ</sub>(t₁,…,tₙ) = λⁿe<sup>−λH</sup> Σ<sub>r=0</sub><sup>∞</sup>[λ(H−tₙ)]<sup>r</sup>/r! = λⁿe<sup>−λtₙ</sup>.</code></p>
+            <p>Since H can be taken larger than any tₙ, the formula holds throughout the positive ordered region. The term m = n contributes λⁿe<sup>−λH</sup> alone. Its ratio to the joint density is e<sup>−λ(H−tₙ)</sup>, the conditional probability of zero further arrivals by H. Equivalently, multiplying by that probability and dividing by P(N(H)=n) recovers the conditional density n!/Hⁿ.</p>
+            <p>Set wᵢ = tᵢ−tᵢ₋₁ with t₀ = 0. The inverse tᵢ = Σ<sub>j≤i</sub>wⱼ is triangular with unit diagonal, so the absolute Jacobian determinant is 1. The ordered region maps to wᵢ &gt; 0, and the density there is</p>
+            <p class="equation"><code>f<sub>W₁,…,Wₙ</sub>(w₁,…,wₙ) = λⁿe<sup>−λΣᵢ wᵢ</sup> = ∏ᵢ λe<sup>−λwᵢ</sup>.</code></p>
+            <p>The factors are normalized exponential densities. Hence every finite collection of waits is independent, with common rate λ.</p>
             <h3>The kth arrival has an Erlang distribution</h3>
             <p>The event Tₖ ≤ t equals N(t) ≥ k. Taking the complementary Poisson sum gives, for t ≥ 0,</p>
             <p class="equation"><code>F<sub>Tₖ</sub>(t) = 1 − e<sup>−λt</sup> Σ<sub>j=0</sub><sup>k−1</sup>(λt)<sup>j</sup>/j!.</code></p>
             <p>Let x = λt. Differentiating with respect to t gives λe<sup>−x</sup> times the difference between Σ<sub>j=0</sub><sup>k−1</sup>x<sup>j</sup>/j! and Σ<sub>j=0</sub><sup>k−2</sup>x<sup>j</sup>/j!. All but the last term cancel. The second sum is empty at k = 1.</p>
             <p class="equation"><code>f<sub>Tₖ</sub>(t) = λ<sup>k</sup>t<sup>k−1</sup>e<sup>−λt</sup>/(k−1)!.</code></p>
-            <p>This is Gamma with shape k and rate λ, called Erlang for integer k. By linearity E[Tₖ] = k/λ. Independence makes the covariances vanish, so Var(Tₖ) = k/λ², as in the <a href="../../homework-7/exercise-1/#limit-theorems">variance calculation in Homework 7</a>. At k = 1 the arrival law is exponential. Later absolute arrival times have a different shape for each index.</p>
+            <p>This is Gamma with shape k and rate λ (scale 1/λ), called Erlang for integer k. The CDF is zero for t &lt; 0 and tends to one as t grows, so the density integrates to one. By linearity E[Tₖ] = k/λ. Independence makes the covariances vanish, so Var(Tₖ) = k/λ², as in the <a href="../../homework-7/exercise-1/#limit-theorems">variance calculation in Homework 7</a>. At k = 1 the arrival law is exponential. Later absolute arrival times have a different shape for each index.</p>
           </section>
           <section id="simulation" aria-labelledby="simulation-title">
             <h2 id="simulation-title"><span class="section-number" aria-hidden="true">03</span> Simulation and empirical comparison</h2>
-            <p>Inverting the exponential CDF gives W = −log(1−U)/λ for U uniform on (0,1). I use <code>Math.log1p</code> and a seeded Park–Miller generator with strictly interior draws. I generate 20 arrivals per trajectory and select one Wₖ and one Tₖ from each. This gives one observation per trajectory for each law, without imposing an observation horizon. The work is bounded by 200,000 waits per run.</p>
+            <p><strong>Method A · Exponential gaps.</strong> Inverting the exponential CDF gives W = −log(1−U)/λ for U uniform on (0,1). I use <code>Math.log1p</code> and accumulate the waits. Conversely, iid exponential waits give the joint arrival density above. Multiplying by the independent next-wait survival gives λⁿe<sup>−λH</sup> for n ordered arrivals with no others by H. Integrating over the ordered simplex in each interval of a partition gives the product of the Poisson count probabilities. The strong law makes the cumulative waits diverge, so arrivals cannot accumulate in finite time.</p>
+            <p><strong>Method B · Poisson counts and uniform positions.</strong> I sample independent blocks of width Δ = 1/λ. Each block has a Poisson(1) count. In block j, I draw all its uniform positions U, sort them, and place arrivals at (j+U)Δ. Conditional counts in any subpartition are multinomial. Mixing them over the Poisson count reverses the conditional-count calculation in Section 02 and gives independent Poisson counts of means λ times the subinterval lengths. Splitting intervals at block boundaries and summing independent Poisson counts extends this to arbitrary disjoint intervals.</p>
+            <p>Knuth’s product sampler counts how many successive uniform products remain above e<sup>−1</sup>. For n such products, the next draw crosses the threshold with probability e<sup>−1</sup> divided by the nth product. Integrating over the first n uniforms cancels their product under the logarithmic change of integration variables and gives e<sup>−1</sup> times the simplex volume 1/n!. The code uses only uniform draws and multiplication for this step.</p>
+            <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="methods-caption">
+              <table>
+                <caption id="methods-caption">Two constructions of the same process</caption>
+                <thead><tr><th scope="col">Property</th><th scope="col">Method A</th><th scope="col">Method B</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Construction</th><td>Exponential gaps</td><td>Poisson counts and uniform positions</td></tr>
+                  <tr><th scope="row">Uses exponential draws</th><td>Yes</td><td>No</td></tr>
+                  <tr><th scope="row">Exact in the ideal model</th><td>Yes</td><td>Yes</td></tr>
+                  <tr><th scope="row">Time-grid approximation</th><td>None</td><td>None</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Both methods use separate segments of the seeded Park–Miller stream. Method B generates the whole final block before keeping the first K arrivals and obtaining waits by successive differences. Each path supplies one Wₖ and one Tₖ, with no fixed observation horizon or censored interval.</p>
             <form id="simulation-form" class="experiment" novalidate>
               <div class="control-grid">
                 <div><label for="rate">Rate λ</label><input id="rate" type="number" min="0.1" max="10" step="any" value="2"></div>
                 <div><label for="count">Trajectories M</label><input id="count" type="number" min="100" max="10000" value="5000"></div>
+                <div><label for="length">Arrivals per path K</label><input id="length" type="number" min="1" max="20" value="20"></div>
                 <div><label for="index">Arrival index k</label><input id="index" type="number" min="1" max="20" value="5"></div>
                 <div><label for="seed">Seed</label><input id="seed" type="number" min="1" max="2147483646" value="2026"></div>
               </div>
-              <p class="field-help">λ from 0.1 to 10 · M from 100 to 10,000 · k from 1 to 20 · integer seed from 1 to 2,147,483,646</p>
-              <button type="submit" id="simulate" disabled>Run simulation</button>
+              <p class="field-help">λ from 0.1 to 10 · M from 100 to 10,000 · 1 ≤ k ≤ K ≤ 20 · integer seed from 1 to 2,147,483,646</p>
+              <button type="submit" id="simulate" disabled>Run both methods</button>
               <p id="simulation-status" role="status">JavaScript is required to run the simulation.</p>
             </form>
             <div id="simulation-results" hidden>
+              <div id="simulation-views">
+                <div class="mode-control"><label for="simulation-method">Simulation method shown</label><select id="simulation-method"><option value="exponential">A · Exponential gaps</option><option value="blocks">B · Poisson counts and uniform positions</option></select></div>
+                <div class="mode-control"><label for="plot-mode">Distribution view</label><select id="plot-mode"><option value="pdf">Density · histogram and PDF</option><option value="cdf">Cumulative probability · empirical and theoretical CDFs</option></select></div>
+              </div>
               <figure class="chart-figure">
-                <figcaption>Counting paths for the first three trajectories</figcaption>
+                <figcaption id="trajectory-caption-text">Counting paths for the first three trajectories</figcaption>
                 <div id="trajectory-plot" class="plot"></div>
-                <p class="field-help">Horizontal gaps between jumps are the waits. Each right-continuous path ends at its twentieth arrival.</p>
+                <p class="field-help">Horizontal gaps between jumps are the waits. Each right-continuous path ends at its Kth arrival.</p>
               </figure>
-              <div class="mode-control"><label for="plot-mode">Distribution view</label><select id="plot-mode"><option value="pdf">Density · histogram and PDF</option><option value="cdf">Cumulative probability · empirical and theoretical CDFs</option></select></div>
               <div class="chart-grid">
                 <figure class="chart-figure"><figcaption id="waiting-label"></figcaption><div id="waiting-plot" class="plot"></div></figure>
                 <figure class="chart-figure"><figcaption id="arrivals-label"></figcaption><div id="arrivals-plot" class="plot"></div></figure>
               </div>
               <p class="field-help" id="plot-key"></p>
-              <p class="field-help">Each horizontal scale includes its full sample. Histogram height is bin count divided by M times the bin width.</p>
+              <p class="field-help">Both methods share chart scales and histogram bins. The distributions include both full sample ranges. Histogram height is bin count divided by M times the bin width.</p>
               <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="comparison-caption">
                 <table class="numeric-table">
                   <caption id="comparison-caption">Empirical and theoretical moments and CDF distances</caption>
@@ -100,6 +124,18 @@
                 <div class="source-viewer" data-source="./js/simulation.js" data-region="trajectory">
                   <div class="source-toolbar"><strong>seeded inverse transform and fixed-index sampling</strong><button class="copy-button" type="button" data-copy-source disabled aria-label="Copy seeded inverse transform and fixed-index sampling">Copy code</button></div>
                   <pre tabindex="0" aria-labelledby="trajectory-caption"><code data-source-code>Source preview requires JavaScript.</code></pre>
+                  <p class="source-status" role="status" data-source-status>The excerpt will load from its source file.</p>
+                </div>
+              </figure>
+              <a class="source-link" href="./js/simulation.js">Complete source file</a>
+            </details>
+            <details>
+              <summary>View Poisson counts and sorted uniform positions</summary>
+              <figure class="source-figure">
+                <figcaption id="count-blocks-caption">Poisson counts and sorted uniform positions · executed source</figcaption>
+                <div class="source-viewer" data-source="./js/simulation.js" data-region="count-blocks">
+                  <div class="source-toolbar"><strong>Poisson counts and sorted uniform positions</strong><button class="copy-button" type="button" data-copy-source disabled aria-label="Copy Poisson counts and sorted uniform positions">Copy code</button></div>
+                  <pre tabindex="0" aria-labelledby="count-blocks-caption"><code data-source-code>Source preview requires JavaScript.</code></pre>
                   <p class="source-status" role="status" data-source-status>The excerpt will load from its source file.</p>
                 </div>
               </figure>
@@ -133,12 +169,13 @@
           <section id="interpretation" aria-labelledby="interpretation-title">
             <h2 id="interpretation-title"><span class="section-number" aria-hidden="true">04</span> Interpretation and limitations</h2>
             <p>At λ = 2 and k = 5, the theoretical mean and variance are 0.5 and 0.25 for W₅, and 2.5 and 1.25 for T₅. At k = 1, W₁ and T₁ are the same observation on each path, so the two empirical curves coincide. At later indices, arrival times accumulate several waits. Even though the waits are independent in the model, different arrival times on a path share waits, and the two selected samples share Wₖ within each trajectory.</p>
-            <p>Under iid sampling, the strong law gives almost-sure convergence of the sample first and second moments. The Glivenko–Cantelli theorem gives uniform almost-sure convergence of the empirical CDF to the true CDF. Finite-run errors can grow or shrink when M changes. The seed makes the numerical comparison reproducible, while the algebra establishes the laws. Real alert streams can be bursty, dependent or time-varying, which would violate this homogeneous model.</p>
+            <p>Method A uses the exponential law as an input. Method B uses Poisson counts and uniform positions, so agreement with the exponential and Erlang curves checks those consequences through a different construction. The proofs establish the laws. Under iid sampling, the strong law gives almost-sure convergence of the first and second sample moments, and Glivenko–Cantelli gives uniform almost-sure convergence of the empirical CDF. Finite-run discrepancies can grow or shrink when M changes.</p>
+            <p>The seed makes the finite-precision comparison reproducible. If Method B exhausts its reserved random stream or cannot represent two arrival times distinctly, the whole run reports an error. Real alert streams can be bursty, dependent or time-varying, which would violate the homogeneous model.</p>
           </section>
           <section id="references" aria-labelledby="references-title">
             <h2 id="references-title">References</h2>
             <ul class="references">
-              <li>Robert G. Gallager, MIT OpenCourseWare, <a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3a19ce0e02d0008877351bfa24f3716a_MIT6_262S11_chap02.pdf">Discrete Stochastic Processes, Chapter 2</a>. Interarrivals and independent Poisson increments.</li>
+              <li>Robert G. Gallager, MIT OpenCourseWare, <a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3a19ce0e02d0008877351bfa24f3716a_MIT6_262S11_chap02.pdf">Discrete Stochastic Processes, Chapter 2</a>. Interarrivals, independent Poisson increments and conditional order statistics (§2.5).</li>
               <li>NIST Digital Library of Mathematical Functions, <a href="https://dlmf.nist.gov/8.4#E9">§8.4, equation 8.4.9</a>. Integer-shape incomplete gamma identity.</li>
             </ul>
           </section>
