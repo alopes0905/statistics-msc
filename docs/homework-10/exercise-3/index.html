@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Homework 10, Exercise 3. I prove both probability bounds, give their equality cases, and apply Chebyshev’s inequality to the weak law.">
+    <meta name="color-scheme" content="light dark">
+    <title>Homework 10 · Exercise 3 · Markov’s and Chebyshev’s Inequalities · Statistics Lab</title>
+    <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../style.css">
+    <script type="module" src="../../assets/js/site.js"></script>
+  </head>
+  <body id="top" class="hw10-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header"><div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Statistics Lab home"><span class="brand-mark" aria-hidden="true">Σ</span><span>Statistics Lab<span class="brand-context">MSc in Cybersecurity</span></span></a>
+    </div></header>
+    <main id="main" tabindex="-1" class="container hw10-report">
+      <header class="homework-header">
+        <a class="back-link" href="../"><span aria-hidden="true">←</span> Homework 10</a>
+        <p class="eyebrow">Homework 10 · Exercise 3</p>
+        <h1>Markov’s and Chebyshev’s Inequalities</h1>
+        <p>I prove both probability bounds, give their equality cases, and apply Chebyshev’s inequality to the weak law.</p>
+        <nav class="exercise-links" aria-label="Other Homework 10 exercises"><a href="../exercise-1/">Exercise 1 · Geometric Brownian Motion and Ornstein–Uhlenbeck</a><a href="../exercise-2/">Exercise 2 · Poisson Limit of the Multinomial Distribution</a></nav>
+      </header>
+      <div class="homework-layout">
+        <nav class="contents-nav" aria-label="Page contents">
+          <p class="eyebrow">On this page</p>
+          <ol><li><a href="#markov">01 · Markov</a></li><li><a href="#chebyshev">02 · Chebyshev</a></li><li><a href="#sharpness">03 · Sharpness</a></li><li><a href="#applications">04 · Applications</a></li><li><a class="references-link" href="#references">References</a></li></ol>
+        </nav>
+        <article class="homework-article" aria-label="Exercise 3 report">
+          <section id="markov" aria-labelledby="markov-title">
+            <h2 id="markov-title"><span class="section-number" aria-hidden="true">01</span> Markov’s inequality</h2>
+            <p>Let X be nonnegative almost surely with finite E[X], and let a &gt; 0. Then P(X ≥ a) ≤ E[X]/a. The bound also holds with the right-hand side capped at one. Ratios at or above one place no further restriction on the probability.</p>
+            <p>Pointwise X ≥ a·1{X≥a}. On the event {X ≥ a} the right-hand side is a. Outside it the right-hand side is zero and nonnegativity gives the comparison. Taking expectations gives E[X] ≥ aP(X ≥ a), since the expectation of the indicator is the event probability. Dividing by a proves the general bound for discrete, continuous, and mixed laws.</p>
+            <h3>Sum and integral proofs</h3>
+            <p>For a discrete law, summing only the nonnegative contributions at x ≥ a and then bounding x below by a gives</p>
+            <p class="equation"><code>Σₓ xP(X=x) ≥ Σ<sub>x≥a</sub> xP(X=x) ≥ aΣ<sub>x≥a</sub> P(X=x) = aP(X≥a).</code></p>
+            <p>For an absolutely continuous law with density f, restricting the nonnegative integral gives</p>
+            <p class="equation"><code>∫<sub>0</sub><sup>∞</sup> xf(x)dx ≥ ∫<sub>a</sub><sup>∞</sup> xf(x)dx ≥ a∫<sub>a</sub><sup>∞</sup> f(x)dx = aP(X≥a).</code></p>
+          </section>
+          <section id="chebyshev" aria-labelledby="chebyshev-title">
+            <h2 id="chebyshev-title"><span class="section-number" aria-hidden="true">02</span> Chebyshev’s inequality</h2>
+            <p>Let X have finite variance σ² and mean μ. Apply Markov to Y = (X−μ)² at threshold a² for a &gt; 0. Since Y ≥ a² exactly when |X−μ| ≥ a and E[Y] = σ²,</p>
+            <p class="equation"><code>P(|X−μ|≥a) ≤ σ²/a².</code></p>
+            <p>When σ &gt; 0, replace a by kσ for k &gt; 0. Then P(|X−μ| ≥ kσ) ≤ 1/k². Its exact complementary event satisfies P(|X−μ| &lt; kσ) ≥ 1−1/k². An inclusive interval also meets that lower bound because it contains the strict interval. For k ≤ 1 the lower bound is uninformative. If σ = 0, then X = μ almost surely and every deviation probability at a positive threshold is zero.</p>
+            <h3>Continuous case</h3>
+            <p>For a density f, write σ² = ∫<sub>−∞</sub><sup>∞</sup>(x−μ)²f(x)dx. Restrict to A = {x : |x−μ| ≥ a}. On A the squared deviation is at least a², so σ² ≥ a²∫<sub>A</sub>f(x)dx = a²P(|X−μ| ≥ a). This yields the same bound.</p>
+          </section>
+          <section id="sharpness" aria-labelledby="sharpness-title">
+            <h2 id="sharpness-title"><span class="section-number" aria-hidden="true">03</span> Sharpness and numerical interpretation</h2>
+            <p>Equality in Markov’s original bound holds exactly when the nonnegative difference X−a·1{X≥a} vanishes almost surely. Thus X is supported on {0,a}. For masses 0.8 at 0 and 0.2 at 10, E[X] = 2 and P(X ≥ 10) = 2/10 = 0.2. For Exponential(1), the exact tail at 3 is e<sup>−3</sup> ≈ 0.0497871. Markov gives 1/3 because only the mean and nonnegativity are used.</p>
+            <p>Chebyshev inherits equality precisely when (X−μ)² is supported on {0,a²}. The support for X is then contained in {μ−a, μ, μ+a}. The two outer masses must be equal for the mean to be μ. When a ≥ σ &gt; 0, each outer mass σ²/(2a²) and the central mass 1−σ²/a² are valid. Their variance is a² times the total outer mass, equaling σ², and their tail equals σ²/a². For μ = 0, σ² = 1 and a = 2 the masses are 1/8, 3/4 and 1/8, so the exact tail is 1/4. The zero-variance law also gives equality at every positive a.</p>
+            <p>For Z ∼ N(0,1), the exact two-sided probability is 2[1−Φ(k)]. The normal tails here are smaller than Chebyshev’s universal upper bounds. The equality example shows why the bound cannot generally be improved using only the two moments.</p>
+            <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="normal-caption">
+              <table class="numeric-table">
+                <caption id="normal-caption">Two-sided standard normal tails and distribution-free bounds</caption>
+                <thead><tr><th scope="col">k</th><th scope="col">Chebyshev bound</th><th scope="col">Normal probability</th></tr></thead>
+                <tbody id="normal-rows">
+                <tr><th scope="row">1</th><td>1</td><td>0.317310508</td></tr>
+                <tr><th scope="row">2</th><td>0.25</td><td>0.045500264</td></tr>
+                <tr><th scope="row">3</th><td>1/9</td><td>0.002699796</td></tr>
+                <tr><th scope="row">4</th><td>1/16</td><td>0.00006334248</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section id="applications" aria-labelledby="applications-title">
+            <h2 id="applications-title"><span class="section-number" aria-hidden="true">04</span> Statistical applications</h2>
+            <p>For iid X₁,…,Xₙ with mean μ and finite variance σ², the sample mean has E[X̄ₙ] = μ. Independence makes the cross-covariances zero, giving Var(X̄ₙ) = σ²/n. Chebyshev therefore gives for every ε &gt; 0</p>
+            <p class="equation"><code>P(|X̄ₙ−μ|≥ε) ≤ σ²/(nε²) → 0.</code></p>
+            <p>This proves convergence in probability and gives the finite-variance weak law used in <a href="../../homework-3/">Homework 3</a> and discussed in <a href="../../homework-7/exercise-1/">Homework 7</a>.</p>
+            <p>More generally, for p &gt; 0 and finite E[|X|<sup>p</sup>], applying Markov to |X|<sup>p</sup> at a<sup>p</sup> gives P(|X| ≥ a) ≤ E[|X|<sup>p</sup>]/a<sup>p</sup> for a &gt; 0. Chebyshev applies this with p = 2 to the centered variable.</p>
+          </section>
+          <section id="references" aria-labelledby="references-title">
+            <h2 id="references-title">References</h2>
+            <ul class="references">
+              <li>Dimitri P. Bertsekas and John N. Tsitsiklis, <a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d973b10c2587781f86ca4f2aff49098f_MITRES_6_012S18_Textbook.pdf#page=39">Introduction to Probability, §§5.1–5.2</a>. Markov, Chebyshev and the weak law.</li>
+            </ul>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="container footer-inner"><p>Statistics · MSc in Cybersecurity</p><a href="#top">Back to top ↑</a></div></footer>
+  </body>
+</html>

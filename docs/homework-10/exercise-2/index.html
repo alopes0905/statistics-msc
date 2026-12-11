@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Homework 10, Exercise 2. I prove the joint Poisson limit for rare multinomial counts and compare finite probabilities with their limits.">
+    <meta name="color-scheme" content="light dark">
+    <title>Homework 10 · Exercise 2 · Poisson Limit of the Multinomial Distribution · Statistics Lab</title>
+    <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../style.css">
+    <script type="module" src="../../assets/js/site.js"></script>
+    <script type="module" src="./js/app.js"></script>
+  </head>
+  <body id="top" class="hw10-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header"><div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Statistics Lab home"><span class="brand-mark" aria-hidden="true">Σ</span><span>Statistics Lab<span class="brand-context">MSc in Cybersecurity</span></span></a>
+    </div></header>
+    <main id="main" tabindex="-1" class="container hw10-report">
+      <header class="homework-header">
+        <a class="back-link" href="../"><span aria-hidden="true">←</span> Homework 10</a>
+        <p class="eyebrow">Homework 10 · Exercise 2</p>
+        <h1>Poisson Limit of the Multinomial Distribution</h1>
+        <p>I prove the joint Poisson limit for rare multinomial counts and compare finite probabilities with their limits.</p>
+        <nav class="exercise-links" aria-label="Other Homework 10 exercises"><a href="../exercise-1/">Exercise 1 · Geometric Brownian Motion and Ornstein–Uhlenbeck</a><a href="../exercise-3/">Exercise 3 · Markov’s and Chebyshev’s Inequalities</a></nav>
+      </header>
+      <div class="homework-layout">
+        <nav class="contents-nav" aria-label="Page contents">
+          <p class="eyebrow">On this page</p>
+          <ol><li><a href="#model">01 · Rare-event model</a></li><li><a href="#proof">02 · Joint proof</a></li><li><a href="#comparison">03 · Convergence experiment</a></li><li><a href="#interpretation">04 · Interpretation</a></li><li><a class="references-link" href="#references">References</a></li></ol>
+        </nav>
+        <article class="homework-article" aria-label="Exercise 2 report">
+          <section id="model" aria-labelledby="model-title">
+            <h2 id="model-title"><span class="section-number" aria-hidden="true">01</span> Multinomial distribution and rare events</h2>
+            <p>In n independent categorical trials, each outcome belongs to exactly one category. With category probabilities p₀,…,p<sub>d</sub> and nonnegative counts k₀,…,k<sub>d</sub> summing to n, the multinomial probability is</p>
+            <p class="equation"><code>P(N₀=k₀,…,N<sub>d</sub>=k<sub>d</sub>) = n! ∏<sub>i=0</sub><sup>d</sup> pᵢ<sup>kᵢ</sup>/kᵢ!.</code></p>
+            <p>Each Nᵢ sums independent trial indicators for category i. Thus E[Nᵢ] = npᵢ and Var(Nᵢ) = npᵢ(1−pᵢ). Within one trial, indicators for different categories have product zero, so their covariance is −pᵢpⱼ. Different trials are independent, giving Cov(Nᵢ,Nⱼ) = −npᵢpⱼ for i ≠ j.</p>
+            <p>Fix a finite number d of rare categories with rates λᵢ ≥ 0. Write Λ = Σᵢλᵢ and set pᵢ = λᵢ/n for i ≥ 1 and p₀ = 1−Λ/n for n ≥ Λ. The rare counts have means λᵢ, variances λᵢ(1−λᵢ/n), and covariances −λᵢλⱼ/n. The residual count has mean n−Λ and lies outside the limiting vector. The covariances tend to zero. As in <a href="../../homework-8/">Homework 8</a>, a joint argument is needed to establish independence.</p>
+          </section>
+          <section id="proof" aria-labelledby="proof-title">
+            <h2 id="proof-title"><span class="section-number" aria-hidden="true">02</span> Proof of the Poisson limit</h2>
+            <p>Fix rare counts k₁,…,k<sub>d</sub> and write K = Σᵢkᵢ. Assume positive rates for the calculation. A zero rate gives a component that is identically zero at every n and in the limit. For n large enough the residual count is n−K, giving</p>
+            <p class="equation"><code>P(N₁=k₁,…,N<sub>d</sub>=k<sub>d</sub>)<br>= [n!/((n−K)!n<sup>K</sup>)] · [∏ᵢ λᵢ<sup>kᵢ</sup>/kᵢ!] · (1−Λ/n)<sup>n−K</sup>.</code></p>
+            <p>The first factor is ∏<sub>j=0</sub><sup>K−1</sup>(1−j/n), which tends to one because K is fixed. It is one for K = 0 by the empty-product convention. The second factor is constant. The last factor is (1−Λ/n)<sup>n</sup>(1−Λ/n)<sup>−K</sup>, which tends to e<sup>−Λ</sup>. Therefore the joint probability tends to</p>
+            <p class="equation"><code>e<sup>−Λ</sup> ∏ᵢ λᵢ<sup>kᵢ</sup>/kᵢ! = ∏ᵢ [e<sup>−λᵢ</sup> λᵢ<sup>kᵢ</sup>/kᵢ!].</code></p>
+            <p>The product is a PMF of total mass one. For any ε &gt; 0 a finite set carries at least 1−ε of the limiting mass. On that set the masses converge term by term, while the finite-n probability of its complement tends to the limiting complement probability. This proves convergence in distribution and identifies mutually independent Poisson components.</p>
+            <h3>One category and the aggregate</h3>
+            <p>For d = 1 the finite probability is C(n,k)(λ/n)<sup>k</sup>(1−λ/n)<sup>n−k</sup>. Its limit is e<sup>−λ</sup>λ<sup>k</sup>/k!, the Binomial(n, λ/n) to Poisson(λ) limit. For several categories, a trial is rare with probability Λ/n, so their aggregate count is Binomial(n, Λ/n) and tends to Poisson(Λ). This agrees with summing the independent Poisson components studied through counts in <a href="../../homework-9/exercise-1/">Homework 9</a>. The aggregate alone would leave the joint law undetermined.</p>
+          </section>
+          <section id="comparison" aria-labelledby="comparison-title">
+            <h2 id="comparison-title"><span class="section-number" aria-hidden="true">03</span> Numerical convergence experiment</h2>
+            <p>Each of n hypothetical independent trials yields one of two mutually exclusive security-event types or a residual no-event outcome. The default rates are 2 and 3. Raising n keeps the expected counts fixed while lowering the per-trial probabilities.</p>
+            <form class="experiment" id="comparison-form" novalidate>
+              <div class="control-grid">
+                <div><label for="trials">Trials n</label><input id="trials" type="number" min="1" max="10000" value="10" step="1"></div>
+                <div><label for="rate1">Rate λ₁</label><input id="rate1" type="number" min="0" max="20" value="2" step="any"></div>
+                <div><label for="rate2">Rate λ₂</label><input id="rate2" type="number" min="0" max="20" value="3" step="any"></div>
+                <div><label for="count1">Joint count k₁</label><input id="count1" type="number" min="0" max="30" value="2" step="1"></div>
+                <div><label for="count2">Joint count k₂</label><input id="count2" type="number" min="0" max="30" value="3" step="1"></div>
+              </div>
+              <p class="field-help">n from 1 to 10,000, each rate from 0 to 20, and each selected count an integer from 0 to 30. The sum of the rates must be at most n.</p>
+              <button type="submit" id="compare" disabled>Compare distributions</button>
+              <p id="comparison-status" role="status">JavaScript is required to calculate the comparison.</p>
+            </form>
+            <div id="comparison-results" hidden>
+              <div class="mode-control"><label for="category">Marginal count to display</label><select id="category"><option value="first">Rare category 1</option><option value="second">Rare category 2</option><option value="aggregate">Aggregate rare count</option></select></div>
+              <figure class="chart-figure">
+                <figcaption id="pmf-caption">Marginal probability comparison</figcaption><div id="pmf-plot" class="plot"></div>
+                <p class="field-help">Filled bars give the finite-n binomial probabilities. Dotted stems with circles give the limiting Poisson probabilities. Both axes hold their scales as n changes at fixed rates.</p>
+                <p class="field-help" id="chart-tail"></p>
+              </figure>
+              <p class="data-caption" id="joint-caption">Joint probability comparison</p>
+              <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="joint-caption">
+                <table class="numeric-table wide-data" aria-labelledby="joint-caption">
+                  <thead><tr><th scope="col">n</th><th scope="col">p₁</th><th scope="col">p₂</th><th scope="col">Finite joint PMF</th><th scope="col">Poisson product</th><th scope="col">Absolute difference</th><th scope="col">Covariance</th></tr></thead>
+                  <tbody id="joint-rows"></tbody>
+                </table>
+              </div>
+              <p class="field-help">The table includes n = 10, 30, 100, 300 and 1,000 wherever valid, along with the selected trial count.</p>
+              <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="tv-caption">
+                <table class="numeric-table">
+                  <caption id="tv-caption">Marginal total variation distance</caption>
+                  <thead><tr><th scope="col">n</th><th scope="col">Total variation</th><th scope="col">Poisson mass beyond n</th></tr></thead>
+                  <tbody id="tv-rows"></tbody>
+                </table>
+              </div>
+              <p class="field-help" id="tv-note"></p>
+            </div>
+            <p>The joint PMF is evaluated as a product of conditional binomial masses. After accounting for each rare category, the remaining trials have probabilities proportional to the remaining weights. I sum logarithms of binomial-coefficient factors and use <code>log1p</code> for near-unity shares. Zero-rate categories, impossible counts, and a zero residual probability are handled explicitly. The limiting PMF multiplies Poisson masses computed from log factorials.</p>
+            <p>For discrete distributions the total variation distance is half the sum of absolute mass differences. Here the binomial mass vanishes above n, so</p>
+            <p class="equation"><code>d<sub>TV</sub> = ½[Σ<sub>k=0</sub><sup>n</sup> |p<sub>Bin</sub>(k)−p<sub>Poi</sub>(k)| + P(Poisson(λ)&gt;n)].</code></p>
+            <p>The calculation includes every count through n, using a log recurrence for the binomial. The Poisson tail is accumulated from positive terms. When the next term cannot change the rounded sum, decreasing successive ratios bound the remainder by a geometric series. Values below the binary64 range round to zero. The chart reports probability beyond its displayed count range and uses the original masses.</p>
+            <details>
+              <summary>View Stable joint multinomial probability</summary>
+              <figure class="source-figure">
+                <figcaption id="multinomial-pmf-caption">Stable joint multinomial probability · executed source</figcaption>
+                <div class="source-viewer" data-source="./js/distributions.js" data-region="multinomial-pmf">
+                  <div class="source-toolbar"><strong>Stable joint multinomial probability</strong><button class="copy-button" type="button" data-copy-source disabled aria-label="Copy Stable joint multinomial probability">Copy code</button></div>
+                  <pre tabindex="0" aria-labelledby="multinomial-pmf-caption"><code data-source-code>Source preview requires JavaScript.</code></pre>
+                  <p class="source-status" role="status" data-source-status>The excerpt will load from its source file.</p>
+                </div>
+              </figure>
+              <a class="source-link" href="./js/distributions.js">Complete source file</a>
+            </details>
+            <details>
+              <summary>View Independent Poisson limit</summary>
+              <figure class="source-figure">
+                <figcaption id="poisson-limit-caption">Independent Poisson limit · executed source</figcaption>
+                <div class="source-viewer" data-source="./js/distributions.js" data-region="poisson-limit">
+                  <div class="source-toolbar"><strong>Independent Poisson limit</strong><button class="copy-button" type="button" data-copy-source disabled aria-label="Copy Independent Poisson limit">Copy code</button></div>
+                  <pre tabindex="0" aria-labelledby="poisson-limit-caption"><code data-source-code>Source preview requires JavaScript.</code></pre>
+                  <p class="source-status" role="status" data-source-status>The excerpt will load from its source file.</p>
+                </div>
+              </figure>
+              <a class="source-link" href="./js/distributions.js">Complete source file</a>
+            </details>
+            <details>
+              <summary>View Total variation and Poisson tail</summary>
+              <figure class="source-figure">
+                <figcaption id="total-variation-caption">Total variation and Poisson tail · executed source</figcaption>
+                <div class="source-viewer" data-source="./js/convergence.js" data-region="total-variation">
+                  <div class="source-toolbar"><strong>Total variation and Poisson tail</strong><button class="copy-button" type="button" data-copy-source disabled aria-label="Copy Total variation and Poisson tail">Copy code</button></div>
+                  <pre tabindex="0" aria-labelledby="total-variation-caption"><code data-source-code>Source preview requires JavaScript.</code></pre>
+                  <p class="source-status" role="status" data-source-status>The excerpt will load from its source file.</p>
+                </div>
+              </figure>
+              <a class="source-link" href="./js/convergence.js">Complete source file</a>
+            </details>
+          </section>
+          <section id="interpretation" aria-labelledby="interpretation-title">
+            <h2 id="interpretation-title"><span class="section-number" aria-hidden="true">04</span> Interpretation and limitations</h2>
+            <p>At finite n two categories compete for the same trials. The covariance −λ₁λ₂/n approaches zero and the joint PMF factorizes in the limit. The covariance describes finite-n dependence and the product limit establishes independence. Marginal total variation tends to zero under this scaling, while individual pointwise errors need not decrease at every increment of n.</p>
+            <p>The limits assume independent categorical trials and fixed rare-event rates. Keeping a positive per-trial probability fixed would instead make its expected count grow with n. Dependence, heterogeneous probabilities or bursty events require separate modeling assumptions.</p>
+          </section>
+          <section id="references" aria-labelledby="references-title">
+            <h2 id="references-title">References</h2>
+            <ul class="references">
+              <li>Ellen G. Powell, Durham University, <a href="https://www.maths.dur.ac.uk/users/ellen.g.powell/SPnotes.html">Stochastic Processes, §3.3.2</a>. Law of rare events and the binomial-to-Poisson total variation bound.</li>
+              <li>Bero Roos, <a href="https://doi.org/10.1137/S0040585X97976921">Metric multivariate Poisson approximation of the generalized multinomial distribution</a>, <em>Theory of Probability and its Applications</em> 43(2), 306–316 (1999). Joint Poisson approximation.</li>
+            </ul>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="container footer-inner"><p>Statistics · MSc in Cybersecurity</p><a href="#top">Back to top ↑</a></div></footer>
+  </body>
+</html>

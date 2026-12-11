@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Homework 10, Exercise 1. I simulate both processes using their exact transitions and compare the paths with theoretical and empirical moments.">
+    <meta name="color-scheme" content="light dark">
+    <title>Homework 10 · Exercise 1 · Geometric Brownian Motion and Ornstein–Uhlenbeck · Statistics Lab</title>
+    <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../style.css">
+    <script type="module" src="../../assets/js/site.js"></script>
+    <script type="module" src="./js/app.js"></script>
+  </head>
+  <body id="top" class="hw10-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header"><div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Statistics Lab home"><span class="brand-mark" aria-hidden="true">Σ</span><span>Statistics Lab<span class="brand-context">MSc in Cybersecurity</span></span></a>
+    </div></header>
+    <main id="main" tabindex="-1" class="container hw10-report">
+      <header class="homework-header">
+        <a class="back-link" href="../"><span aria-hidden="true">←</span> Homework 10</a>
+        <p class="eyebrow">Homework 10 · Exercise 1</p>
+        <h1>Geometric Brownian Motion and Ornstein–Uhlenbeck</h1>
+        <p>I simulate both processes using their exact transitions and compare the paths with theoretical and empirical moments.</p>
+        <nav class="exercise-links" aria-label="Other Homework 10 exercises"><a href="../exercise-2/">Exercise 2 · Poisson Limit of the Multinomial Distribution</a><a href="../exercise-3/">Exercise 3 · Markov’s and Chebyshev’s Inequalities</a></nav>
+      </header>
+      <div class="homework-layout">
+        <nav class="contents-nav" aria-label="Page contents">
+          <p class="eyebrow">On this page</p>
+          <ol><li><a href="#brownian">01 · Brownian motion</a></li><li><a href="#models">02 · Models and transitions</a></li><li><a href="#simulation">03 · Simulation</a></li><li><a href="#interpretation">04 · Interpretation</a></li><li><a class="references-link" href="#references">References</a></li></ol>
+        </nav>
+        <article class="homework-article" aria-label="Exercise 1 report">
+          <section id="brownian" aria-labelledby="brownian-title">
+            <h2 id="brownian-title"><span class="section-number" aria-hidden="true">01</span> Brownian motion and stochastic differential equations</h2>
+            <p>Standard Brownian motion W starts at W₀ = 0 almost surely, has independent increments over disjoint intervals and almost surely continuous paths. For s &lt; t, Wₜ − Wₛ is normal with mean zero and variance t−s. Hence an increment over Δt is √Δt Z for Z ∼ N(0,1). The square root converts variance to standard deviation, as in the <a href="../../homework-7/exercise-1/#limit-theorems">variance scaling in Homework 7</a>.</p>
+            <p>In dXₜ = a(Xₜ,t)dt + b(Xₜ,t)dWₜ, a supplies the local drift and b scales the stochastic increment. This notation describes an integral equation in time and Brownian motion. Brownian paths are almost surely nowhere differentiable. I adapt the seeded path simulation from <a href="../../homework-3/">Homework 3</a> to sample these continuous-state models at fixed times.</p>
+          </section>
+          <section id="models" aria-labelledby="models-title">
+            <h2 id="models-title"><span class="section-number" aria-hidden="true">02</span> Geometric Brownian motion and Ornstein–Uhlenbeck</h2>
+            <h3>Geometric Brownian motion</h3>
+            <p>The model is dSₜ = μSₜdt + σSₜdWₜ, with S₀ &gt; 0 and σ ≥ 0. The drift and diffusion are proportional to the state. On the positive state space, Itô’s formula for log s uses derivatives 1/s and −1/s². The quadratic-variation term is −σ²dt/2. Integration gives</p>
+            <p class="equation"><code>d log Sₜ = (μ−σ²/2)dt + σdWₜ.<br>Sₜ = S₀ exp[(μ−σ²/2)t + σWₜ].</code></p>
+            <p>Applying Itô’s formula to this explicit exponential verifies the solution and its positivity at finite times. Independent Brownian increments give the exact transition from Sₜ with a fresh standard normal Z.</p>
+            <p class="equation"><code>Sₜ₊Δ = Sₜ exp[(μ−σ²/2)Δ + σ√Δ Z].</code></p>
+            <p>The log ratio has mean (μ−σ²/2)t and variance σ²t, so Sₜ is lognormal for σ &gt; 0 and t &gt; 0. Since E[e<sup>aZ</sup>] = e<sup>a²/2</sup>, taking powers r = 1 and 2 gives E[Sₜ<sup>r</sup>] = S₀<sup>r</sup> exp[r(μ−σ²/2)t + r²σ²t/2]. Thus</p>
+            <p class="equation"><code>E[Sₜ] = S₀e<sup>μt</sup>, &nbsp; E[Sₜ²] = S₀²e<sup>(2μ+σ²)t</sup>,<br>Var(Sₜ) = S₀²e<sup>2μt</sup>(e<sup>σ²t</sup>−1).</code></p>
+            <p>At t = 0 the law is a point mass at S₀. When σ = 0 the whole path is deterministic, Sₜ = S₀e<sup>μt</sup>.</p>
+            <h3>Ornstein–Uhlenbeck</h3>
+            <p>The model is dXₜ = κ(θ−Xₜ)dt + ηdWₜ with κ &gt; 0, η ≥ 0 and deterministic X₀. The drift points toward θ and is zero at θ. Diffusion can still move the process away from θ. Using the deterministic integrating factor e<sup>κt</sup> gives</p>
+            <p class="equation"><code>d[e<sup>κt</sup>(Xₜ−θ)] = ηe<sup>κt</sup>dWₜ.<br>Xₜ = θ + (X₀−θ)e<sup>−κt</sup> + η∫₀ᵗ e<sup>−κ(t−s)</sup>dWₛ.</code></p>
+            <p>The stochastic integral is a limit of Gaussian sums with deterministic coefficients. It has mean zero, and Itô isometry gives variance η²∫₀ᵗ e<sup>−2κ(t−s)</sup>ds. Hence</p>
+            <p class="equation"><code>E[Xₜ] = θ+(X₀−θ)e<sup>−κt</sup>, &nbsp; Var(Xₜ) = η²(1−e<sup>−2κt</sup>)/(2κ).</code></p>
+            <p>For η &gt; 0 and t &gt; 0 this is a Gaussian law on the whole real line. Repeating the solution over [t,t+Δ] gives the exact transition. The innovations are independent over disjoint intervals because their integrands are deterministic and the integrals use disjoint Brownian increments.</p>
+            <p class="equation"><code>Xₜ₊Δ = θ+(Xₜ−θ)e<sup>−κΔ</sup> + η√[(1−e<sup>−2κΔ</sup>)/(2κ)] Z.</code></p>
+            <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="model-caption">
+              <table class="numeric-table">
+                <caption id="model-caption">Comparison for positive diffusion and positive observation time</caption>
+                <thead><tr><th scope="col">Property</th><th scope="col">GBM</th><th scope="col">Ornstein–Uhlenbeck</th></tr></thead>
+                <tbody id="model-rows">
+                <tr><th scope="row">Drift</th><td>μSₜ</td><td>κ(θ−Xₜ)</td></tr>
+                <tr><th scope="row">Diffusion</th><td>σSₜ · multiplicative</td><td>η · additive</td></tr>
+                <tr><th scope="row">Support and law</th><td>Positive · lognormal</td><td>Real line · Gaussian</td></tr>
+                <tr><th scope="row">Mean reversion</th><td>None</td><td>Toward θ</td></tr>
+                <tr><th scope="row">Nondegenerate stationary law</th><td>None on the positive state space</td><td>N(θ, η²/(2κ))</td></tr>
+                <tr><th scope="row">Exact transition</th><td>Available</td><td>Available</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section id="simulation" aria-labelledby="simulation-title">
+            <h2 id="simulation-title"><span class="section-number" aria-hidden="true">03</span> Simulation and trajectory comparison</h2>
+            <p>I use the Park–Miller generator with separate, non-overlapping segments for the two ensembles. For ideal independent uniforms U₁,U₂ in (0,1), Box–Muller multiplies √(−2 log U₁) by cos(2πU₂) and sin(2πU₂) to produce two independent standard normals. The code caches the second value. A seed gives a deterministic replication of this ideal sampling scheme.</p>
+            <form class="experiment" id="process-form" novalidate>
+            <fieldset><legend>Observation grid and random seed</legend>
+            <div class="control-grid">
+              <div><label for="horizon">Horizon T</label><input id="horizon" type="number" min="0.01" max="10" value="5" step="any"></div>
+              <div><label for="steps">Steps N</label><input id="steps" type="number" min="1" max="250" value="250" step="1"></div>
+              <div><label for="paths">Paths M</label><input id="paths" type="number" min="2" max="5000" value="2000" step="1"></div>
+              <div><label for="seed">Seed</label><input id="seed" type="number" min="1" max="2147483646" value="2026" step="1"></div>
+            </div>
+            </fieldset>
+            <fieldset><legend>Geometric Brownian motion</legend>
+            <div class="control-grid">
+              <div><label for="initialGBM">Initial value S₀</label><input id="initialGBM" type="number" min="0.01" max="100" value="1" step="any"></div>
+              <div><label for="drift">Drift μ</label><input id="drift" type="number" min="-1" max="1" value="0.1" step="any"></div>
+              <div><label for="volatility">Volatility σ</label><input id="volatility" type="number" min="0" max="1" value="0.3" step="any"></div>
+            </div>
+            </fieldset>
+            <fieldset><legend>Ornstein–Uhlenbeck</legend>
+            <div class="control-grid">
+              <div><label for="initialOU">Initial value X₀</label><input id="initialOU" type="number" min="-100" max="100" value="1" step="any"></div>
+              <div><label for="level">Mean level θ</label><input id="level" type="number" min="-100" max="100" value="1.5" step="any"></div>
+              <div><label for="reversion">Reversion κ</label><input id="reversion" type="number" min="1e-08" max="20" value="1" step="any"></div>
+              <div><label for="diffusion">Diffusion η</label><input id="diffusion" type="number" min="0" max="5" value="0.35" step="any"></div>
+            </div>
+            </fieldset>
+              <p class="field-help">T from 0.01 to 10, N from 1 to 250, M from 2 to 5,000, and M × N at most 1,000,000 per process. Seed is an integer from 1 to 2,147,483,646.</p>
+              <p class="field-help">GBM supports S₀ from 0.01 to 100, μ from −1 to 1 and σ from 0 to 1. OU supports X₀ and θ from −100 to 100, κ from 10⁻⁸ to 20 and η from 0 to 5.</p>
+              <button type="submit" id="simulate" disabled>Simulate both processes</button>
+              <p id="process-status" role="status">JavaScript is required to run the simulation.</p>
+            </form>
+            <div id="process-results" hidden>
+              <p class="field-help">The panels share a time axis and use separate state scales. A state axis shows deviations from the initial value when needed to distinguish nearby ticks. Thin lines are the first five paths, or all paths when fewer were requested. The heavy solid line is the ensemble mean, dashed is the theoretical mean, and dotted is the OU level θ.</p>
+              <div class="chart-grid">
+                <figure class="chart-figure"><figcaption>Geometric Brownian motion</figcaption><div id="gbm-plot" class="plot"></div></figure>
+                <figure class="chart-figure"><figcaption>Ornstein–Uhlenbeck</figcaption><div id="ou-plot" class="plot"></div></figure>
+              </div>
+              <p id="ou-summary"></p>
+              <div class="mode-control"><label for="observation">Observation time for the moment comparison</label><select id="observation"><option value="">Run the simulation to choose a time</option></select></div>
+              <p class="data-caption" id="moment-caption">Theoretical and full-ensemble moments</p>
+              <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="moment-caption">
+                <table class="numeric-table wide-data" aria-labelledby="moment-caption">
+                  <thead><tr><th scope="col">Process</th><th scope="col">Time</th><th scope="col">Sample mean</th><th scope="col">Theory mean</th><th scope="col">Mean error</th><th scope="col">Sample variance</th><th scope="col">Theory variance</th><th scope="col">Variance error</th></tr></thead>
+                  <tbody id="moment-rows"></tbody>
+                </table>
+              </div>
+            </div>
+            <p>The empirical means and sample variances use all M paths, with Welford’s online update and denominator M−1. Only the displayed paths are kept. I evaluate the deterministic solutions directly when diffusion is zero. For small κΔ and σ²t, <code>Math.expm1</code> preserves small differences of exponentials.</p>
+            <details>
+              <summary>View Box–Muller normal sampling</summary>
+              <figure class="source-figure">
+                <figcaption id="normal-sampling-caption">Box–Muller normal sampling · executed source</figcaption>
+                <div class="source-viewer" data-source="./js/random.js" data-region="normal-sampling">
+                  <div class="source-toolbar"><strong>Box–Muller normal sampling</strong><button class="copy-button" type="button" data-copy-source disabled aria-label="Copy Box–Muller normal sampling">Copy code</button></div>
+                  <pre tabindex="0" aria-labelledby="normal-sampling-caption"><code data-source-code>Source preview requires JavaScript.</code></pre>
+                  <p class="source-status" role="status" data-source-status>The excerpt will load from its source file.</p>
+                </div>
+              </figure>
+              <a class="source-link" href="./js/random.js">Complete source file</a>
+            </details>
+            <details>
+              <summary>View Exact GBM and OU transitions</summary>
+              <figure class="source-figure">
+                <figcaption id="exact-transitions-caption">Exact GBM and OU transitions · executed source</figcaption>
+                <div class="source-viewer" data-source="./js/processes.js" data-region="exact-transitions">
+                  <div class="source-toolbar"><strong>Exact GBM and OU transitions</strong><button class="copy-button" type="button" data-copy-source disabled aria-label="Copy Exact GBM and OU transitions">Copy code</button></div>
+                  <pre tabindex="0" aria-labelledby="exact-transitions-caption"><code data-source-code>Source preview requires JavaScript.</code></pre>
+                  <p class="source-status" role="status" data-source-status>The excerpt will load from its source file.</p>
+                </div>
+              </figure>
+              <a class="source-link" href="./js/processes.js">Complete source file</a>
+            </details>
+            <details>
+              <summary>View Full-ensemble moment accumulation</summary>
+              <figure class="source-figure">
+                <figcaption id="ensemble-moments-caption">Full-ensemble moment accumulation · executed source</figcaption>
+                <div class="source-viewer" data-source="./js/simulation.js" data-region="ensemble-moments">
+                  <div class="source-toolbar"><strong>Full-ensemble moment accumulation</strong><button class="copy-button" type="button" data-copy-source disabled aria-label="Copy Full-ensemble moment accumulation">Copy code</button></div>
+                  <pre tabindex="0" aria-labelledby="ensemble-moments-caption"><code data-source-code>Source preview requires JavaScript.</code></pre>
+                  <p class="source-status" role="status" data-source-status>The excerpt will load from its source file.</p>
+                </div>
+              </figure>
+              <a class="source-link" href="./js/simulation.js">Complete source file</a>
+            </details>
+          </section>
+          <section id="interpretation" aria-labelledby="interpretation-title">
+            <h2 id="interpretation-title"><span class="section-number" aria-hidden="true">04</span> Interpretation and limitations</h2>
+            <p>GBM noise scales with the current state. Positive μ raises the expectation, while individual paths can fall. Zero drift leaves the expectation constant and still allows fluctuations when σ &gt; 0. For positive volatility the log process is Brownian motion with drift, which has no invariant probability distribution on the real line. With σ = 0, GBM reduces to exponential growth or decay, or a constant when μ = 0.</p>
+            <p>OU has additive noise and restoring drift. Its expected deviation from θ is multiplied by e<sup>−κt</sup>, so the expectation halves in deviation after log(2)/κ. Individual hitting times are random. For η &gt; 0 the variance tends to η²/(2κ) and the law tends to N(θ, η²/(2κ)). Initialization from that law, independent of future innovations, makes the process stationary because the transition preserves the law and is time-homogeneous. A deterministic start generally gives a transient, and individual paths continue to fluctuate when η &gt; 0. With η = 0 the path converges deterministically to θ.</p>
+            <p>The formulas give exact transition laws on the chosen observation grid under ideal draws and arithmetic. Connecting lines show sampled states between plotted times. The computations use finite-precision arithmetic and pseudorandom numbers. Finite-ensemble error fluctuates, and GBM’s skew can make sample variances particularly variable. The models are illustrative for a positive workload index or a deviation around an operating level. An unconstrained OU model permits negative values.</p>
+          </section>
+          <section id="references" aria-labelledby="references-title">
+            <h2 id="references-title">References</h2>
+            <ul class="references">
+              <li>Simo Särkkä and Arno Solin, <a href="https://users.aalto.fi/~asolin/sde-book/sde-book.pdf#page=57">Applied Stochastic Differential Equations</a> (2019), Examples 4.5, 5.7 and 6.2. OU solution, stationary law and discretization.</li>
+              <li>MIT OpenCourseWare, <a href="https://ocw.mit.edu/courses/18-642-topics-in-mathematics-with-applications-in-finance-fall-2024/pages/week-14/">18.642, Week 14</a>. Brownian motion, Itô’s formula and geometric Brownian motion.</li>
+            </ul>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="container footer-inner"><p>Statistics · MSc in Cybersecurity</p><a href="#top">Back to top ↑</a></div></footer>
+  </body>
+</html>

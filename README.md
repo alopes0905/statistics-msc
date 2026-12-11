@@ -164,6 +164,18 @@ Supplement 1.B proves Cauchy–Schwarz with its equality case, bounds Pearson’
 
 Intended submission URL after publication: `https://alopes0905.github.io/statistics-msc/homework-9/`.
 
+## Homework 10 — Stochastic processes, Poisson limits and probability inequalities
+
+Exercise 1 derives the exact GBM transition by applying Itô’s formula to log S and the exact OU transition by an integrating factor and Itô isometry. It compares simulated paths, expectations, and sample variances, and distinguishes the invariant OU law from the behavior of individual paths. A worker uses Box–Muller normals from non-overlapping seeded Park–Miller segments and updates Welford moments across the full ensembles. The default uses T = 5, 250 steps, 2,000 paths per process and seed 2026. Bounds are T from 0.01 to 10, 1–250 steps, 2–5,000 paths and at most 1,000,000 updates per process. GBM allows S₀ in [0.01,100], μ in [−1,1] and σ in [0,1]. OU allows X₀ and θ in [−100,100], κ in [10⁻⁸,20] and η in [0,5]. The plotted paths sample an exact transition on the observation grid under ideal draws and arithmetic. Connecting lines and finite-ensemble estimates are numerical illustrations.
+
+Exercise 2 proves the joint multinomial limit for λᵢ/n rare-event probabilities and a residual category. The limiting PMF factorizes into independent Poisson masses. The marginal binomial and aggregate limits follow as special cases. The experiment keeps rates fixed across trial counts and uses stable log probabilities, discrete plots and the marginal total variation distance. The distance includes all binomial counts through n and adds the positive Poisson tail with a geometric remainder bound. The chart separately reports probability outside its displayed support.
+
+Exercise 3 gives indicator, sum and integral proofs of Markov’s inequality, derives Chebyshev’s inequality and its continuous form, and verifies sharpness using finite-support examples. It compares standard normal tails with Chebyshev’s bounds and derives the finite-variance weak law from the variance of the sample mean.
+
+`npm run check` passes. All 352 tests pass on Node.js 22 and 24, including 22 Homework 10 tests. Chrome passed 50 local layout checks across the homepage and Homework 10 pages at 320/390/768/1440 px, native 200% zoom and both themes. Interaction checks covered seed and parameter changes, zero diffusion, negative OU states, worker cancellation, marginal category switching, zero rates, the probability boundary and executed-source excerpts.
+
+Intended submission URL after publication: `https://alopes0905.github.io/statistics-msc/homework-10/`.
+
 ## Academic constraints
 
 - Use modern standard JavaScript with ES modules; modules are strict by specification. Prefer `const`, use `let` when needed, and never use `var`.
